@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "metalmorph:block/compressed_sandstone_top",
+    "bottom": "metalmorph:block/compressed_sandstone_bottom",
+    "side": "metalmorph:block/compressed_sandstone"
+  }
+}

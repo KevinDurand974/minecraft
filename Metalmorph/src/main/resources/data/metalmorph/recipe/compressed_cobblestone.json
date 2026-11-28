@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "metalmorph:compat_block_active",
+      "block": "compressed_cobblestone"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "#c:cobblestones/normal"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "id": "metalmorph:compressed_cobblestone"
+  }
+}

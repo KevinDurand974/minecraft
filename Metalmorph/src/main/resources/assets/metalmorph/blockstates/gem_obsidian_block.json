@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "metalmorph:block/gem_obsidian_block"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "metalmorph:compat_block_active",
+      "block": "compressed_cobblestone"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "metalmorph:compressed_cobblestone"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

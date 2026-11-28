@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "metalmorph:compat_block_active",
+      "block": "compressed_cobblestone"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "metalmorph:compressed_cobblestone"
+  ],
+  "result": {
+    "id": "minecraft:cobblestone",
+    "count": 9
+  }
+}

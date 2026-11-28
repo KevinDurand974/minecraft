@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "metalmorph:compat_block_active",
+      "block": "compressed_sandstone"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "minecraft:sandstone"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "id": "metalmorph:compressed_sandstone"
+  }
+}

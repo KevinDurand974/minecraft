@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "metalmorph:compressed_cobblestone",
+      "required": false
+    },
+    {
+      "id": "metalmorph:compressed_sandstone",
+      "required": false
+    },
+    {
+      "id": "metalmorph:gem_obsidian_block",
+      "required": false
+    }
+  ]
+}
