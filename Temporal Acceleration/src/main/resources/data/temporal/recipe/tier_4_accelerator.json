@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "MRM",
+    "RCR",
+    "MRM"
+  ],
+  "key": {
+    "M": "minecraft:diamond",
+    "R": "temporal:tier_3_accelerator",
+    "C": "minecraft:redstone"
+  },
+  "result": {
+    "id": "temporal:tier_4_accelerator",
+    "count": 1
+  }
+}

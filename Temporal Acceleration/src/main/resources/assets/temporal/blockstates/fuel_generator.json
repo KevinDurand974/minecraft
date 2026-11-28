@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "temporal:block/fuel_generator",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "temporal:block/fuel_generator",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "temporal:block/fuel_generator",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "temporal:block/fuel_generator",
+      "y": 90
+    }
+  }
+}

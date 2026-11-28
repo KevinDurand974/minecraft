@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IRI",
+    "ACA",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "A": "temporal:tier_3_accelerator",
+    "C": "minecraft:clock"
+  },
+  "result": {
+    "id": "temporal:temporal_controller",
+    "count": 1
+  }
+}

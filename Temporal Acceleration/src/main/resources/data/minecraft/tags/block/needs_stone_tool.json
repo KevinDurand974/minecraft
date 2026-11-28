@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "temporal:temporal_protector",
+    "temporal:temporal_controller",
+    "temporal:fuel_generator"
+  ]
+}

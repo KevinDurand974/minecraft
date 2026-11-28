@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "III",
+    "IPI",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "temporal:protection_module"
+  },
+  "result": {
+    "id": "temporal:temporal_protector",
+    "count": 1
+  }
+}

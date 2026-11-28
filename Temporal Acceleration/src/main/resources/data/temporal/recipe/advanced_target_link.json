@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " G ",
+    "GLG",
+    " G "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "L": "temporal:target_link"
+  },
+  "result": {
+    "id": "temporal:advanced_target_link",
+    "count": 1
+  }
+}

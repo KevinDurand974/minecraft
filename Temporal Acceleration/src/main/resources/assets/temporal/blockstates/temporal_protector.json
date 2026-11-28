@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "temporal:block/temporal_protector"
+    },
+    "facing=down": {
+      "model": "temporal:block/temporal_protector",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "temporal:block/temporal_protector",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "temporal:block/temporal_protector",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "temporal:block/temporal_protector",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "temporal:block/temporal_protector",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

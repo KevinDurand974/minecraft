@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.temporal.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["LinkedTargetMutationMixin"],
+  "injectors": {"defaultRequire": 1}
+}

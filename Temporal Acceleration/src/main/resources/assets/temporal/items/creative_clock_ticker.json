@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "temporal:item/creative_clock_ticker"
+  }
+}

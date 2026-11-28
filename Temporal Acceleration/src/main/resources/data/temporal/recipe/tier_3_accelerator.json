@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "MRM",
+    "RCR",
+    "MRM"
+  ],
+  "key": {
+    "M": "minecraft:gold_ingot",
+    "R": "temporal:tier_2_accelerator",
+    "C": "minecraft:redstone"
+  },
+  "result": {
+    "id": "temporal:tier_3_accelerator",
+    "count": 1
+  }
+}

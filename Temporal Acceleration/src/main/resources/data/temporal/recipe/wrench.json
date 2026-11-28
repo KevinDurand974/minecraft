@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["I I", " C ", " I "],
+  "key": {"I": "minecraft:iron_ingot", "C": "minecraft:copper_ingot"},
+  "result": {"id": "temporal:wrench", "count": 1}
+}
