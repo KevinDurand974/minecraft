@@ -1,8 +1,11 @@
 package dev.forgingtier.compat.jei;
 
 import dev.forgingtier.ForgingTier;
+import dev.forgingtier.tier.ToolTypes;
 import dev.forgingtier.tier.UpgradeTable;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -13,42 +16,56 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * "Forging Tier" tab, one row per exact result: [any lower-tier tool that becomes it] + [tier block] → [result].
+ * One tab per {@link ToolTypes.Category} (Tools, Weapons...), one row per exact result: [any lower-tier tool that becomes it] + [tier block] → [result].
  * The result is fixed and only the input/material slots cycle, so there is nothing to keep in sync; lookups
  * (R on the result, U on a tool or a block) land on exactly the relevant rows.
  */
 public final class UpgradeCategory implements IRecipeCategory<UpgradeTable.Display> {
-    public static final IRecipeType<UpgradeTable.Display> TYPE = IRecipeType.create(
-            Identifier.fromNamespaceAndPath(ForgingTier.ID, "anvil_upgrade"), UpgradeTable.Display.class);
+    private static final Map<ToolTypes.Category, IRecipeType<UpgradeTable.Display>> TYPES = new EnumMap<>(ToolTypes.Category.class);
+
+    static {
+        for (ToolTypes.Category category : ToolTypes.Category.values())
+            TYPES.put(category, IRecipeType.create(
+                    Identifier.fromNamespaceAndPath(ForgingTier.ID, "anvil_upgrade_" + category.id()), UpgradeTable.Display.class));
+    }
+
+    public static IRecipeType<UpgradeTable.Display> type(ToolTypes.Category category) {
+        return TYPES.get(category);
+    }
 
     private static final int WIDTH = 120;
     private static final int HEIGHT = 40;
     private static final int XP_GREEN = 0xFF80FF20;
     private static final int TEXT_GREY = 0xFF404040;
 
+    private final ToolTypes.Category category;
     private final IDrawable icon;
 
-    public UpgradeCategory(IGuiHelper guiHelper) {
-        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(Items.ANVIL));
+    public UpgradeCategory(IGuiHelper guiHelper, ToolTypes.Category category) {
+        this.category = category;
+        ItemStack iconStack = new ItemStack(switch (category) {
+            case TOOLS -> Items.DIAMOND_PICKAXE;
+            case WEAPONS -> Items.DIAMOND_SWORD;
+            case ARMOR -> Items.DIAMOND_CHESTPLATE;
+        });
+        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, iconStack);
     }
 
     @Override
     public IRecipeType<UpgradeTable.Display> getRecipeType() {
-        return TYPE;
+        return type(category);
     }
 
     @Override
     public Component getTitle() {
-        return Component.translatable("jei.forgingtier.category");
+        return Component.translatable("jei.forgingtier.category." + category.id());
     }
 
     @Override
@@ -75,17 +92,11 @@ public final class UpgradeCategory implements IRecipeCategory<UpgradeTable.Displ
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, UpgradeTable.Display recipe, IFocusGroup focuses) {
-        List<FormattedText> hints = List.of(
-                Component.translatable("jei.forgingtier.hint.keeps").withStyle(ChatFormatting.GRAY),
-                Component.translatable("jei.forgingtier.hint.durability").withStyle(ChatFormatting.GRAY),
-                Component.translatable("jei.forgingtier.hint.consumes").withStyle(ChatFormatting.GRAY));
-
         builder.addRecipePlusSignWidget().setPosition(26, 3);
-        builder.addRecipeArrowWidget().setPosition(72, 1).setTooltip(hints);
+        builder.addRecipeArrowWidget().setPosition(72, 1);
         builder.addText(Component.translatable("jei.forgingtier.target", recipe.target().displayName()), WIDTH - 40, 10)
                 .setPosition(0, HEIGHT - 12, WIDTH - 40, 10, HorizontalAlignment.LEFT, VerticalAlignment.CENTER)
-                .setColor(TEXT_GREY)
-                .setTooltip(hints);
+                .setColor(TEXT_GREY); // JEI shows the full text as a tooltip only when it is truncated
         builder.addText(Component.translatable("jei.forgingtier.xp_cost", recipe.xpCost()), 40, 10)
                 .setPosition(WIDTH - 40, HEIGHT - 12, 40, 10, HorizontalAlignment.RIGHT, VerticalAlignment.CENTER)
                 .setColor(XP_GREEN)

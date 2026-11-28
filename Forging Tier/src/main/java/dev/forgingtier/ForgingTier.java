@@ -2,6 +2,7 @@ package dev.forgingtier;
 
 import dev.forgingtier.anvil.AnvilUpgrades;
 import dev.forgingtier.config.ForgingConfig;
+import dev.forgingtier.config.TierConfigSync;
 import com.mojang.serialization.MapCodec;
 import dev.forgingtier.content.CompatBlockActiveCondition;
 import dev.forgingtier.content.ModContent;
@@ -15,7 +16,6 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -44,8 +44,8 @@ public final class ForgingTier {
 
         NeoForge.EVENT_BUS.addListener((TagsUpdatedEvent event) -> UpgradeTable.invalidate());
         NeoForge.EVENT_BUS.addListener(AnvilUpgrades::onAnvilUpdate);
-        // Resolve once at startup so the log shows which tiers are active in this pack.
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> UpgradeTable.get(event.getServer().registryAccess()));
+        // Loads/regenerates forgingtier-tiers.toml at startup (which also logs the active tiers) and syncs it.
+        TierConfigSync.register(modBus);
 
         container.registerConfig(ModConfig.Type.SERVER, ForgingConfig.SPEC);
     }

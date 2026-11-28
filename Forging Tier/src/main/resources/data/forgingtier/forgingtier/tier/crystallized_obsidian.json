@@ -1,5 +1,5 @@
 {
-  "rank": 620,
+  "rank": 530,
   "material": [
     "*:gem_obsidian_block"
   ],
@@ -18,6 +18,18 @@
     ],
     "sword": [
       "cyclic:crystal_sword"
+    ],
+    "helmet": [
+      "cyclic:crystal_helmet"
+    ],
+    "chestplate": [
+      "cyclic:crystal_chestplate"
+    ],
+    "leggings": [
+      "cyclic:crystal_leggings"
+    ],
+    "boots": [
+      "cyclic:crystal_boots"
     ]
   }
 }

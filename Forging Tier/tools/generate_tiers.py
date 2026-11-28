@@ -23,6 +23,8 @@ def storage(*names):
 TIERS = {
     # ---------------------------------------------------------------- vanilla ladder
     "wood": (0, ["wooden", "wood"], [], {}),          # starting tier only (no material)
+    "leather": (0, ["leather"], [], {}),              # starting tier only (armor)
+    "chainmail": (250, ["chainmail"], [], {}),        # starting tier only (armor, no storage block)
     "gold": (50, ["golden", "gold"], storage("gold"), {}),
     "stone": (100, ["stone"], storage("cobblestone") + ["*:compressed_cobblestone"], {}),
     "copper": (200, ["copper"], storage("copper"), {}),
@@ -110,9 +112,12 @@ TIERS = {
     # ---------------------------------------------------------------- Cyclic (also has copper/amethyst/emerald sets, covered above)
     "sandstone": (110, ["sandstone"], ["*:compressed_sandstone"], {}),
     "netherbrick": (120, ["netherbrick", "nether_brick"], ["minecraft:nether_bricks"], {}),
-    "crystallized_obsidian": (620, [], ["*:gem_obsidian_block"], {
+    # below Just Dire Things' eclipse alloy on purpose: JDT tools must not turn into plain Cyclic ones
+    "crystallized_obsidian": (530, [], ["*:gem_obsidian_block"], {
         "pickaxe": ["cyclic:crystal_pickaxe"], "axe": ["cyclic:crystal_axe"], "shovel": ["cyclic:crystal_shovel"],
-        "hoe": ["cyclic:crystal_hoe"], "sword": ["cyclic:crystal_sword"]}),
+        "hoe": ["cyclic:crystal_hoe"], "sword": ["cyclic:crystal_sword"],
+        "helmet": ["cyclic:crystal_helmet"], "chestplate": ["cyclic:crystal_chestplate"],
+        "leggings": ["cyclic:crystal_leggings"], "boots": ["cyclic:crystal_boots"]}),
 
     # ---------------------------------------------------------------- beyond netherite
     "enderite": (600, ["enderite"], None, {}),

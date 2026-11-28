@@ -3,20 +3,22 @@ package dev.forgingtier.tier;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.forgingtier.tier.UpgradeMath.Anchor;
+import dev.forgingtier.tier.UpgradeMath.Ranked;
+import dev.forgingtier.tier.UpgradeMath.StatKey;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class UpgradeMathTest {
     // Vanilla pickaxe durabilities with the ranks shipped in the default tier files.
-    private static final List<Anchor> VANILLA = List.of(
-            new Anchor(0, 59),      // wood
-            new Anchor(50, 32),     // gold (weaker than wood: ignored as an anchor)
-            new Anchor(100, 131),   // stone
-            new Anchor(200, 190),   // copper
-            new Anchor(300, 250),   // iron
-            new Anchor(400, 1561),  // diamond
-            new Anchor(500, 2031)); // netherite
+    /** Vanilla pickaxes: energy, mining level (minus refused blocks), attack, speed, durability. */
+    private static final List<Ranked> VANILLA = List.of(
+            new Ranked(0, StatKey.of(0, -30, 1, 2, 59)),     // wood
+            new Ranked(50, StatKey.of(0, -30, 1, 12, 32)),   // gold: mines like wood, but faster
+            new Ranked(100, StatKey.of(0, -20, 2, 4, 131)),  // stone
+            new Ranked(200, StatKey.of(0, -20, 2, 5, 190)),  // copper
+            new Ranked(300, StatKey.of(0, -10, 3, 6, 250)),  // iron
+            new Ranked(400, StatKey.of(0, -5, 4, 8, 1561)),  // diamond
+            new Ranked(500, StatKey.of(0, 0, 5, 9, 2031)));  // netherite
 
     @Test
     void freshToolStaysFresh() {
@@ -42,23 +44,39 @@ class UpgradeMathTest {
     }
 
     @Test
-    void bronzeLikeMaterialLandsBetweenCopperAndIron() {
-        int rank = UpgradeMath.interpolateRank(VANILLA, 220);
+    void miningLevelComesFirst() {
+        // mines like iron but slower and weaker than copper: still above copper, below diamond
+        int rank = UpgradeMath.rankAmong(VANILLA, StatKey.of(0, -10, 1, 3, 100));
+        assertTrue(rank > 200 && rank < 400, "rank " + rank);
+    }
+
+    @Test
+    void laterStatsBreakTies() {
+        // copper-level mining, more attack than copper, less than iron's level: between copper and iron
+        int rank = UpgradeMath.rankAmong(VANILLA, StatKey.of(0, -20, 3, 5, 200));
         assertTrue(rank > 200 && rank < 300, "rank " + rank);
     }
 
     @Test
-    void equalDurabilityGetsSameRank() {
-        assertEquals(300, UpgradeMath.interpolateRank(VANILLA, 250));
+    void equalStatsGetSameRank() {
+        assertEquals(300, UpgradeMath.rankAmong(VANILLA, StatKey.of(0, -10, 3, 6, 250)));
     }
 
     @Test
-    void strongerThanNetheriteGoesAbove() {
-        assertEquals(550, UpgradeMath.interpolateRank(VANILLA, 3000));
+    void energyBeatsAnyDurabilityTool() {
+        // a weak energy tool still goes above netherite
+        assertEquals(550, UpgradeMath.rankAmong(VANILLA, StatKey.of(1, -20, 1, 2, 10_000)));
     }
 
     @Test
-    void weakerThanWoodGoesBelow() {
-        assertEquals(-50, UpgradeMath.interpolateRank(VANILLA, 20));
+    void weakerThanEverythingGoesBelow() {
+        assertEquals(-50, UpgradeMath.rankAmong(VANILLA, StatKey.of(0, -40, 0, 1, 10)));
+    }
+
+    @Test
+    void knownRanksOutOfStatOrderStillGiveARankBetween() {
+        // gold (50) is faster than stone (100); something between them in stats lands above both "weaker" ranks
+        int rank = UpgradeMath.rankAmong(VANILLA, StatKey.of(0, -30, 1, 13, 40));
+        assertTrue(rank > 50 && rank < 100, "rank " + rank);
     }
 }

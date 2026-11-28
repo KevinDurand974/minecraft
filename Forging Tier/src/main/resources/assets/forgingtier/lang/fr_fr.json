@@ -1,11 +1,7 @@
 {
   "block.forgingtier.compressed_cobblestone": "Pierre taillée compressée",
-  "jei.forgingtier.category": "Forging Tier",
   "jei.forgingtier.target": "→ %s",
   "jei.forgingtier.xp_cost": "%s niv.",
-  "jei.forgingtier.hint.keeps": "Conserve enchantements, nom et toutes les autres données",
-  "jei.forgingtier.hint.durability": "L'usure est conservée proportionnellement",
-  "jei.forgingtier.hint.consumes": "Consomme un bloc de matériau dans une enclume",
   "tier.forgingtier.wood": "Bois",
   "tier.forgingtier.gold": "Or",
   "tier.forgingtier.stone": "Pierre",
@@ -78,5 +74,10 @@
   "block.forgingtier.gem_obsidian_block": "Bloc d'obsidienne cristallisée",
   "tier.forgingtier.netherbrick": "Brique du Nether",
   "tier.forgingtier.sandstone": "Grès",
-  "tier.forgingtier.crystallized_obsidian": "Obsidienne cristallisée"
+  "tier.forgingtier.crystallized_obsidian": "Obsidienne cristallisée",
+  "jei.forgingtier.category.tools": "Forging Tier : Outils",
+  "jei.forgingtier.category.weapons": "Forging Tier : Armes",
+  "jei.forgingtier.category.armor": "Forging Tier : Armures",
+  "tier.forgingtier.leather": "Cuir",
+  "tier.forgingtier.chainmail": "Mailles"
 }

@@ -4,6 +4,7 @@ import dev.forgingtier.ForgingTier;
 import dev.forgingtier.config.ForgingConfig;
 import dev.forgingtier.content.CompatBlock;
 import dev.forgingtier.content.ModContent;
+import dev.forgingtier.tier.ToolTypes;
 import dev.forgingtier.tier.UpgradeTable;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,17 +34,22 @@ public final class ForgingTierJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new UpgradeCategory(registration.getJeiHelpers().getGuiHelper()));
+        for (ToolTypes.Category category : ToolTypes.Category.values())
+            registration.addRecipeCategories(new UpgradeCategory(registration.getJeiHelpers().getGuiHelper(), category));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(UpgradeCategory.TYPE, currentDisplays());
+        List<UpgradeTable.Display> displays = currentDisplays();
+        for (ToolTypes.Category category : ToolTypes.Category.values())
+            registration.addRecipes(UpgradeCategory.type(category),
+                    displays.stream().filter(d -> d.category() == category).toList());
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addCraftingStation(UpgradeCategory.TYPE, Items.ANVIL, Items.CHIPPED_ANVIL, Items.DAMAGED_ANVIL);
+        for (ToolTypes.Category category : ToolTypes.Category.values())
+            registration.addCraftingStation(UpgradeCategory.type(category), Items.ANVIL, Items.CHIPPED_ANVIL, Items.DAMAGED_ANVIL);
     }
 
     /** Hides our optional blocks that are registered but useless in this pack (e.g. no sandstone tools). */

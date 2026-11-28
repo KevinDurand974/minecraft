@@ -65,6 +65,15 @@ public record MaterialSpec(List<Item> items, List<TagKey<Item>> tags, List<Strin
         return List.copyOf(out);
     }
 
+    /** Back to the text form accepted by {@link #parse}. */
+    public List<String> entries() {
+        List<String> out = new ArrayList<>();
+        for (Item item : items) out.add(BuiltInRegistries.ITEM.getKey(item).toString());
+        for (TagKey<Item> tag : tags) out.add("#" + tag.location());
+        for (String path : anyNamespace) out.add("*:" + path);
+        return out;
+    }
+
     public boolean isEmpty() {
         return displayItems().isEmpty();
     }

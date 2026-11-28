@@ -102,7 +102,7 @@ public final class CompatBlock {
      * create ItemStacks.
      */
     public static boolean toolsExist(String material) {
-        ToolTypes kinds = ToolTypes.parse(ToolTypes.DEFAULTS);
+        ToolTypes kinds = ToolTypes.defaults();
         for (Identifier key : BuiltInRegistries.ITEM.keySet()) {
             if (key.getNamespace().equals(ForgingTier.ID) || !key.getPath().startsWith(material + "_")) continue;
             String rest = key.getPath().substring(material.length() + 1);

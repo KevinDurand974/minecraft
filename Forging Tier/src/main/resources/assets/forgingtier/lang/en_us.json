@@ -1,11 +1,7 @@
 {
   "block.forgingtier.compressed_cobblestone": "Compressed Cobblestone",
-  "jei.forgingtier.category": "Forging Tier",
   "jei.forgingtier.target": "→ %s",
   "jei.forgingtier.xp_cost": "%s lvl",
-  "jei.forgingtier.hint.keeps": "Keeps enchantments, name and all other data",
-  "jei.forgingtier.hint.durability": "Wear is carried over proportionally",
-  "jei.forgingtier.hint.consumes": "Consumes one material block in an anvil",
   "tier.forgingtier.wood": "Wood",
   "tier.forgingtier.gold": "Gold",
   "tier.forgingtier.stone": "Stone",
@@ -78,5 +74,10 @@
   "block.forgingtier.gem_obsidian_block": "Block of Crystallized Obsidian",
   "tier.forgingtier.netherbrick": "Nether Brick",
   "tier.forgingtier.sandstone": "Sandstone",
-  "tier.forgingtier.crystallized_obsidian": "Crystallized Obsidian"
+  "tier.forgingtier.crystallized_obsidian": "Crystallized Obsidian",
+  "jei.forgingtier.category.tools": "Forging Tier: Tools",
+  "jei.forgingtier.category.weapons": "Forging Tier: Weapons",
+  "jei.forgingtier.category.armor": "Forging Tier: Armor",
+  "tier.forgingtier.leather": "Leather",
+  "tier.forgingtier.chainmail": "Chainmail"
 }

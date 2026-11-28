@@ -7,6 +7,9 @@ public final class UpgradeMath {
     /** Anvil refuses (shows "Too Expensive!") at 40 levels for non-creative players. */
     public static final int MAX_XP_COST = 39;
 
+    /** Gap left above the strongest / below the weakest known tier. */
+    static final int EDGE_GAP = 50;
+
     private UpgradeMath() {}
 
     /**
@@ -24,34 +27,46 @@ public final class UpgradeMath {
         return Math.max(1, Math.min(MAX_XP_COST, cost));
     }
 
-    /** A known tier used as a reference point when ranking an auto-discovered material. */
-    public record Anchor(int rank, int durability) {}
+    /**
+     * Item stats in order of importance, compared lexicographically: the first stat that differs decides
+     * (e.g. tools: energy, mining level, attack, mining speed, durability). Higher is better.
+     */
+    public record StatKey(List<Double> values) implements Comparable<StatKey> {
+        public static StatKey of(double... values) {
+            return new StatKey(java.util.Arrays.stream(values).boxed().toList());
+        }
+
+        @Override
+        public int compareTo(StatKey other) {
+            int n = Math.min(values.size(), other.values.size());
+            for (int i = 0; i < n; i++) {
+                double a = values.get(i), b = other.values.get(i);
+                if (Math.abs(a - b) > 1e-6 * Math.max(1.0, Math.max(Math.abs(a), Math.abs(b))))
+                    return a < b ? -1 : 1;
+            }
+            return 0;
+        }
+    }
+
+    /** A known tier and the stats of its reference item. */
+    public record Ranked(int rank, StatKey key) {}
 
     /**
-     * Places a material that has no tier file between the known tiers, by comparing tool durability.
-     * Anchors must be sorted by rank; anchors whose durability does not increase are ignored
-     * (gold is weaker than wood, so it cannot serve as a reference).
+     * Places a material that has no tier file among the known tiers: above every tier whose item is weaker, below
+     * every tier whose item is stronger, and on the same rank as a tier whose item has the same stats.
+     * Known ranks need not follow their stats (gold is ranked above wood but mines like it).
      */
-    public static int interpolateRank(List<Anchor> anchorsByRank, int durability) {
-        List<Anchor> ladder = new java.util.ArrayList<>();
-        for (Anchor anchor : anchorsByRank) {
-            if (ladder.isEmpty() || anchor.durability() > ladder.getLast().durability()) ladder.add(anchor);
+    public static int rankAmong(List<Ranked> known, StatKey key) {
+        Integer lower = null, upper = null;
+        for (Ranked tier : known) {
+            int cmp = tier.key().compareTo(key);
+            if (cmp == 0) return tier.rank();
+            if (cmp < 0) lower = lower == null ? tier.rank() : Math.max(lower, tier.rank());
+            else upper = upper == null ? tier.rank() : Math.min(upper, tier.rank());
         }
-        if (ladder.isEmpty()) return 0;
-        if (durability <= ladder.getFirst().durability()) {
-            return durability == ladder.getFirst().durability() ? ladder.getFirst().rank() : ladder.getFirst().rank() - 50;
-        }
-        for (int i = 1; i < ladder.size(); i++) {
-            Anchor lo = ladder.get(i - 1);
-            Anchor hi = ladder.get(i);
-            if (durability == hi.durability()) return hi.rank();
-            if (durability < hi.durability()) {
-                double t = (double) (durability - lo.durability()) / (hi.durability() - lo.durability());
-                int rank = lo.rank() + (int) Math.round(t * (hi.rank() - lo.rank()));
-                // Strictly between its neighbours, so it is neither equal to nor above either of them.
-                return Math.max(lo.rank() + 1, Math.min(hi.rank() - 1, rank));
-            }
-        }
-        return ladder.getLast().rank() + 50;
+        if (lower == null && upper == null) return 0;
+        if (upper == null) return lower + EDGE_GAP;
+        if (lower == null) return upper - EDGE_GAP;
+        return upper - lower > 1 ? lower + (upper - lower) / 2 : lower + 1;
     }
 }

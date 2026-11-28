@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ToolTypesTest {
-    private final ToolTypes defaults = ToolTypes.parse(ToolTypes.DEFAULTS);
+    private final ToolTypes defaults = ToolTypes.defaults();
 
     @Test
     void aliasesMapToTheirKind() {
@@ -29,9 +29,22 @@ class ToolTypesTest {
 
     @Test
     void customEntriesAreTrimmedAndLowercased() {
-        ToolTypes types = ToolTypes.parse(List.of(" Hammer | Mallet ", ""));
+        ToolTypes types = ToolTypes.parse(List.of(" Hammer | Mallet ", ""), List.of());
         assertEquals("hammer", types.kindOf("mallet"));
         assertEquals(2, types.suffixes().size());
+    }
+
+    @Test
+    void kindsAreSortedIntoTabs() {
+        assertEquals(ToolTypes.Category.TOOLS, defaults.categoryOf("pickaxe"));
+        assertEquals(ToolTypes.Category.TOOLS, defaults.categoryOf("paxel"));
+        assertEquals(ToolTypes.Category.WEAPONS, defaults.categoryOf("sword"));
+        assertEquals(ToolTypes.Category.WEAPONS, defaults.categoryOf("katana"));
+        assertEquals(ToolTypes.Category.ARMOR, defaults.categoryOf("chestplate"));
+        assertEquals("helmet", defaults.kindOf("helm"));
+        assertEquals(ToolTypes.Category.TOOLS, defaults.categoryOf("only_in_a_tier_file"));
+        // listed in both: weapon wins
+        assertEquals(ToolTypes.Category.WEAPONS, ToolTypes.parse(List.of("axe"), List.of("axe")).categoryOf("axe"));
     }
 
     private static int indexOf(List<ToolTypes.Suffix> suffixes, String suffix) {
