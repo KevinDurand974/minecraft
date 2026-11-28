@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.overenchant.mixin",
+  "mixins": [
+    "ApplyBonusCountMixin",
+    "EnchantmentHelperMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}

@@ -1,0 +1,4 @@
+{
+  "enchantment.overenchant.extra_fortune": "Extra Fortune",
+  "enchantment.overenchant.extra_fortune.desc": "Multiplies Fortune drops (x1.5 to x4) if the tool also has Fortune, but the tool wears out faster (x1.5 to x3)."
+}

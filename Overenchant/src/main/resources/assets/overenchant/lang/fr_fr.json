@@ -1,0 +1,4 @@
+{
+  "enchantment.overenchant.extra_fortune": "Fortune accrue",
+  "enchantment.overenchant.extra_fortune.desc": "Multiplie les butins de Fortune (x1,5 à x4) si l'outil a aussi Fortune, mais l'outil s'use plus vite (x1,5 à x3)."
+}
