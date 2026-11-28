@@ -152,6 +152,6 @@ The result is fixed; only the inputs cycle. Use the searches:
 ./gradlew runServer      # dedicated server (logs the resolved tiers on startup)
 ./gradlew runCompatServer  # same + a fake mod that already provides compressed_cobblestone
                            # (+ any jar dropped into run-compat/mods, e.g. Just Dire Things)
-python tools/generate_textures.py   # regenerate the original textures
+python tools/generate_textures.py <minecraft jar> <cyclic jar>   # rebuild block textures from vanilla/Cyclic ones (see script)
 python tools/generate_tiers.py      # regenerate the built-in tier files
 ```
