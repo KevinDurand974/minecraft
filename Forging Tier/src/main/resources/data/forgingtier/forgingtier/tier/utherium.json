@@ -1,0 +1,10 @@
+{
+  "rank": 420,
+  "auto": [
+    "utherium"
+  ],
+  "material": [
+    "#c:storage_blocks/utherium",
+    "undergarden:utherium_block"
+  ]
+}

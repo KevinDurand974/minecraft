@@ -1,0 +1,9 @@
+{
+  "rank": 360,
+  "auto": [
+    "uranium"
+  ],
+  "material": [
+    "#c:storage_blocks/uranium"
+  ]
+}

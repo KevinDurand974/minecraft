@@ -1,0 +1,10 @@
+{
+  "rank": 300,
+  "auto": [
+    "cloggrum"
+  ],
+  "material": [
+    "#c:storage_blocks/cloggrum",
+    "undergarden:cloggrum_block"
+  ]
+}

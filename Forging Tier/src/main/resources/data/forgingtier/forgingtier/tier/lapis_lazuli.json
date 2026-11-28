@@ -1,5 +1,10 @@
 {
   "rank": 210,
-  "auto": "lapis_lazuli",
-  "material": "#c:storage_blocks/lapis"
+  "auto": [
+    "lapis_lazuli",
+    "lapis"
+  ],
+  "material": [
+    "#c:storage_blocks/lapis"
+  ]
 }

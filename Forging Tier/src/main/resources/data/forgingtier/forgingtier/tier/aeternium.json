@@ -1,0 +1,10 @@
+{
+  "rank": 520,
+  "auto": [
+    "aeternium"
+  ],
+  "material": [
+    "#c:storage_blocks/aeternium",
+    "betterend:aeternium_block"
+  ]
+}

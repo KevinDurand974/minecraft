@@ -1,0 +1,11 @@
+{
+  "rank": 450,
+  "auto": [
+    "terrasteel",
+    "terra"
+  ],
+  "material": [
+    "#c:storage_blocks/terrasteel",
+    "botania:terrasteel_block"
+  ]
+}

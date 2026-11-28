@@ -1,0 +1,10 @@
+{
+  "rank": 310,
+  "auto": [
+    "manasteel"
+  ],
+  "material": [
+    "#c:storage_blocks/manasteel",
+    "botania:manasteel_block"
+  ]
+}

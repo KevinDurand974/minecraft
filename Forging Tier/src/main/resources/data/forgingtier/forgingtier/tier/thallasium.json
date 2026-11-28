@@ -1,0 +1,10 @@
+{
+  "rank": 260,
+  "auto": [
+    "thallasium"
+  ],
+  "material": [
+    "#c:storage_blocks/thallasium",
+    "betterend:thallasium_block"
+  ]
+}

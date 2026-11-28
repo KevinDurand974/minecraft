@@ -1,0 +1,10 @@
+{
+  "rank": 310,
+  "auto": [
+    "steeleaf"
+  ],
+  "material": [
+    "#c:storage_blocks/steeleaf",
+    "twilightforest:steeleaf_block"
+  ]
+}

@@ -1,4 +1,26 @@
 {
   "rank": 350,
-  "auto": "steel"
+  "auto": [
+    "steel"
+  ],
+  "material": [
+    "#c:storage_blocks/steel"
+  ],
+  "tools": {
+    "pickaxe": [
+      "immersiveengineering:pickaxe_steel"
+    ],
+    "shovel": [
+      "immersiveengineering:shovel_steel"
+    ],
+    "axe": [
+      "immersiveengineering:axe_steel"
+    ],
+    "hoe": [
+      "immersiveengineering:hoe_steel"
+    ],
+    "sword": [
+      "immersiveengineering:sword_steel"
+    ]
+  }
 }

@@ -1,0 +1,10 @@
+{
+  "rank": 430,
+  "auto": [
+    "fiery"
+  ],
+  "material": [
+    "#c:storage_blocks/fiery",
+    "twilightforest:fiery_block"
+  ]
+}

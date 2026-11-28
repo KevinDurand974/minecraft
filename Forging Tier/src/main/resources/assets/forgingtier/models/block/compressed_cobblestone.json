@@ -1,4 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
-  "textures": { "all": "forgingtier:block/compressed_cobblestone" }
+  "textures": {
+    "all": "forgingtier:block/compressed_cobblestone"
+  }
 }

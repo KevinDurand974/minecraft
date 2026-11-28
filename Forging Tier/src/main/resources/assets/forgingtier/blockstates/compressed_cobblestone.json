@@ -1,5 +1,7 @@
 {
   "variants": {
-    "": { "model": "forgingtier:block/compressed_cobblestone" }
+    "": {
+      "model": "forgingtier:block/compressed_cobblestone"
+    }
   }
 }

@@ -1,0 +1,23 @@
+{
+  "rank": 620,
+  "material": [
+    "*:gem_obsidian_block"
+  ],
+  "tools": {
+    "pickaxe": [
+      "cyclic:crystal_pickaxe"
+    ],
+    "axe": [
+      "cyclic:crystal_axe"
+    ],
+    "shovel": [
+      "cyclic:crystal_shovel"
+    ],
+    "hoe": [
+      "cyclic:crystal_hoe"
+    ],
+    "sword": [
+      "cyclic:crystal_sword"
+    ]
+  }
+}

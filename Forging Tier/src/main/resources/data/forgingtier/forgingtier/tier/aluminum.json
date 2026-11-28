@@ -1,0 +1,11 @@
+{
+  "rank": 180,
+  "auto": [
+    "aluminum",
+    "aluminium"
+  ],
+  "material": [
+    "#c:storage_blocks/aluminum",
+    "#c:storage_blocks/aluminium"
+  ]
+}

@@ -1,4 +1,9 @@
 {
   "rank": 260,
-  "auto": "silver"
+  "auto": [
+    "silver"
+  ],
+  "material": [
+    "#c:storage_blocks/silver"
+  ]
 }

@@ -18,8 +18,8 @@ import net.minecraft.util.ExtraCodecs;
  * {
  *   "rank": 300,                                  // higher = better; upgrades only go up
  *   "material": "#c:storage_blocks/iron",         // item id or #tag, or a list of them; omit = can't be upgraded into
- *   "xp_cost": 5,                                 // optional anvil level cost
- *   "auto": "iron",                               // optional: also pick up any "<ns>:iron_<tool type>" item
+ *   "xp_cost": 5,                                 // optional; default = config levelCost (5)
+ *   "auto": ["iron"],                             // optional: also pick up any "<ns>:iron_<tool type>" item
  *   "tools": { "pickaxe": "minecraft:iron_pickaxe" }  // optional explicit tools (id or list of ids)
  * }
  * }</pre>
@@ -31,7 +31,7 @@ public record TierDefinition(
         int rank,
         List<String> material,
         Optional<Integer> xpCost,
-        Optional<String> auto,
+        List<String> auto,
         Map<String, List<Identifier>> tools) {
 
     public static final ResourceKey<Registry<TierDefinition>> REGISTRY_KEY =
@@ -41,7 +41,7 @@ public record TierDefinition(
             Codec.INT.fieldOf("rank").forGetter(TierDefinition::rank),
             ExtraCodecs.compactListCodec(Codec.STRING).optionalFieldOf("material", List.of()).forGetter(TierDefinition::material),
             Codec.intRange(0, UpgradeMath.MAX_XP_COST).optionalFieldOf("xp_cost").forGetter(TierDefinition::xpCost),
-            Codec.STRING.optionalFieldOf("auto").forGetter(TierDefinition::auto),
+            ExtraCodecs.compactListCodec(Codec.STRING).optionalFieldOf("auto", List.of()).forGetter(TierDefinition::auto),
             Codec.unboundedMap(Codec.STRING, ExtraCodecs.compactListCodec(Identifier.CODEC))
                     .optionalFieldOf("tools", Map.of()).forGetter(TierDefinition::tools)
     ).apply(instance, TierDefinition::new));

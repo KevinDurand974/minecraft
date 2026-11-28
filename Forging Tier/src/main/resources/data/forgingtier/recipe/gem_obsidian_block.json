@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgingtier:compat_block_active",
+      "block": "gem_obsidian_block"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "cyclic:gem_obsidian",
+    "D": "minecraft:diamond_block"
+  },
+  "pattern": [
+    "GGG",
+    "GDG",
+    "GGG"
+  ],
+  "result": {
+    "id": "forgingtier:gem_obsidian_block"
+  }
+}

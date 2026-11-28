@@ -1,4 +1,9 @@
 {
   "rank": 230,
-  "auto": "electrum"
+  "auto": [
+    "electrum"
+  ],
+  "material": [
+    "#c:storage_blocks/electrum"
+  ]
 }

@@ -1,8 +1,8 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:registered",
-      "value": "forgingtier:compressed_cobblestone"
+      "type": "forgingtier:compat_block_active",
+      "block": "compressed_cobblestone"
     }
   ],
   "type": "minecraft:block",

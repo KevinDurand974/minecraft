@@ -1,4 +1,9 @@
 {
   "rank": 600,
-  "auto": "enderite"
+  "auto": [
+    "enderite"
+  ],
+  "material": [
+    "#c:storage_blocks/enderite"
+  ]
 }

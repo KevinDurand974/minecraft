@@ -21,7 +21,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** "Forging Tier" tab: [lower-tier tools] + [material block] → [upgraded tool], with the level cost. */
+/**
+ * "Forging Tier" tab, one row per exact result: [any lower-tier tool that becomes it] + [tier block] → [result].
+ * The result is fixed and only the input/material slots cycle, so there is nothing to keep in sync; lookups
+ * (R on the result, U on a tool or a block) land on exactly the relevant rows.
+ */
 public final class UpgradeCategory implements IRecipeCategory<UpgradeTable.Display> {
     public static final IRecipeType<UpgradeTable.Display> TYPE = IRecipeType.create(
             Identifier.fromNamespaceAndPath(ForgingTier.ID, "anvil_upgrade"), UpgradeTable.Display.class);
@@ -64,16 +68,13 @@ public final class UpgradeCategory implements IRecipeCategory<UpgradeTable.Displ
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, UpgradeTable.Display recipe, IFocusGroup focuses) {
-        var tools = builder.addInputSlot(1, 1).setStandardSlotBackground().addItemStacks(stacks(recipe.inputs()));
+        builder.addInputSlot(1, 1).setStandardSlotBackground().addItemStacks(stacks(recipe.inputs()));
         builder.addInputSlot(50, 1).setStandardSlotBackground().addItemStacks(stacks(recipe.materials()));
-        var result = builder.addOutputSlot(99, 1).setOutputSlotBackground().addItemStacks(stacks(recipe.outputs()));
-        // Parallel lists: the result always shows the upgrade of the tool currently displayed (and focus filters both).
-        builder.createFocusLink(tools, result);
+        builder.addOutputSlot(99, 1).setOutputSlotBackground().add(new ItemStack(recipe.output()));
     }
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, UpgradeTable.Display recipe, IFocusGroup focuses) {
-        Component tier = Component.translatable("jei.forgingtier.target", recipe.target().displayName());
         List<FormattedText> hints = List.of(
                 Component.translatable("jei.forgingtier.hint.keeps").withStyle(ChatFormatting.GRAY),
                 Component.translatable("jei.forgingtier.hint.durability").withStyle(ChatFormatting.GRAY),
@@ -81,7 +82,7 @@ public final class UpgradeCategory implements IRecipeCategory<UpgradeTable.Displ
 
         builder.addRecipePlusSignWidget().setPosition(26, 3);
         builder.addRecipeArrowWidget().setPosition(72, 1).setTooltip(hints);
-        builder.addText(tier, WIDTH - 40, 10)
+        builder.addText(Component.translatable("jei.forgingtier.target", recipe.target().displayName()), WIDTH - 40, 10)
                 .setPosition(0, HEIGHT - 12, WIDTH - 40, 10, HorizontalAlignment.LEFT, VerticalAlignment.CENTER)
                 .setColor(TEXT_GREY)
                 .setTooltip(hints);

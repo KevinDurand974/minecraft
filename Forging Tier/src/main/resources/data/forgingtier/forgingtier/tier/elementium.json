@@ -1,0 +1,10 @@
+{
+  "rank": 330,
+  "auto": [
+    "elementium"
+  ],
+  "material": [
+    "#c:storage_blocks/elementium",
+    "botania:elementium_block"
+  ]
+}

@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -37,8 +36,11 @@ public final class UpgradeTable {
     private static final Map<Registry<TierDefinition>, UpgradeTable> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
     public static final UpgradeTable EMPTY = new UpgradeTable(List.of());
 
-    /** A tier with its resolved tools. {@code tools} maps a tool type to its items; the first one is produced. */
-    public record Tier(Identifier id, int rank, MaterialSpec material, int xpCost,
+    /**
+     * A tier with its resolved tools. {@code tools} maps a tool kind to its items (one per mod that provides it).
+     * {@code xpCost} is the tier file's override, or empty for the configured cost.
+     */
+    public record Tier(Identifier id, int rank, MaterialSpec material, Optional<Integer> xpCost,
                        Map<String, List<Item>> tools, boolean discovered) {
         public Component displayName() {
             String path = id.getPath();
@@ -46,17 +48,21 @@ public final class UpgradeTable {
             return Component.translatableWithFallback(
                     "tier." + id.getNamespace() + "." + path.replace('/', '.'), prettify(last));
         }
+
+        public int levelCost() {
+            return UpgradeMath.clampXp(xpCost.orElseGet(ForgingConfig::levelCost));
+        }
     }
 
-    private record Slot(Tier tier, String type) {}
+    private record Slot(Tier tier, String kind) {}
 
     public record Upgrade(Tier target, ItemStack result, int xpCost) {}
 
     /**
-     * One JEI entry per target tier: every lower-tier tool/weapon + material → the matching tool of the target tier.
-     * {@code inputs} and {@code outputs} are parallel lists (same index = same upgrade).
+     * One JEI entry per exact result item: every lower-tier tool that upgrades into {@code output} + the target
+     * tier's material blocks → {@code output}. Only the input slot varies, so nothing has to stay in sync.
      */
-    public record Display(Tier target, List<Item> inputs, List<Item> outputs, List<Item> materials, int xpCost) {}
+    public record Display(Tier target, String kind, List<Item> inputs, List<Item> materials, Item output, int xpCost) {}
 
     private final List<Tier> tiers;
     private final Map<Item, Slot> byItem = new HashMap<>();
@@ -64,7 +70,7 @@ public final class UpgradeTable {
     private UpgradeTable(List<Tier> tiers) {
         this.tiers = List.copyOf(tiers);
         for (Tier tier : this.tiers)
-            tier.tools().forEach((type, items) -> items.forEach(item -> byItem.putIfAbsent(item, new Slot(tier, type))));
+            tier.tools().forEach((kind, items) -> items.forEach(item -> byItem.putIfAbsent(item, new Slot(tier, kind))));
     }
 
     public List<Tier> tiers() {
@@ -92,15 +98,24 @@ public final class UpgradeTable {
         if (from == null) return Optional.empty();
         Tier best = null;
         for (Tier tier : tiers) { // ascending rank: the last match is the best one
-            if (tier.rank() > from.tier().rank() && tier.tools().containsKey(from.type()) && tier.material().test(right))
+            if (tier.rank() > from.tier().rank() && tier.tools().containsKey(from.kind()) && tier.material().test(right))
                 best = tier;
         }
         if (best == null) return Optional.empty();
 
         // Keep every component (enchantments, name, trims, custom data...) and the wear ratio.
-        ItemStack result = left.transmuteCopy(best.tools().get(from.type()).getFirst(), 1);
+        Item target = resultFor(left.getItem(), best.tools().get(from.kind()));
+        ItemStack result = left.transmuteCopy(target, 1);
         result.setDamageValue(UpgradeMath.scaledDamage(left.getDamageValue(), left.getMaxDamage(), result.getMaxDamage()));
-        return Optional.of(new Upgrade(best, result, scaledXp(best)));
+        return Optional.of(new Upgrade(best, result, best.levelCost()));
+    }
+
+    /** Prefers the result from the input's own mod (a Spartan katana stays a Spartan katana), then vanilla. */
+    private static Item resultFor(Item input, List<Item> candidates) {
+        String namespace = BuiltInRegistries.ITEM.getKey(input).getNamespace();
+        for (Item candidate : candidates)
+            if (BuiltInRegistries.ITEM.getKey(candidate).getNamespace().equals(namespace)) return candidate;
+        return candidates.getFirst(); // candidates are ordered vanilla first
     }
 
     public List<Display> displays() {
@@ -108,45 +123,37 @@ public final class UpgradeTable {
         for (Tier target : tiers) {
             List<Item> materials = target.material().displayItems();
             if (materials.isEmpty()) continue;
-            List<Item> inputs = new ArrayList<>();
-            List<Item> outputs = new ArrayList<>();
-            // Lowest tiers first, then by tool type, so the cycle reads wood pickaxe, wood axe, ..., stone pickaxe...
-            for (Tier lower : tiers) {
-                if (lower.rank() >= target.rank()) continue;
-                target.tools().forEach((type, results) -> {
-                    for (Item input : lower.tools().getOrDefault(type, List.of())) {
-                        inputs.add(input);
-                        outputs.add(results.getFirst());
-                    }
+            target.tools().forEach((kind, results) -> {
+                // Group lower-tier inputs by the exact item they become (a Spartan katana → the Spartan katana).
+                Map<Item, List<Item>> inputsByOutput = new LinkedHashMap<>();
+                for (Item result : results) inputsByOutput.put(result, new ArrayList<>());
+                for (Tier lower : tiers) {
+                    if (lower.rank() >= target.rank()) continue;
+                    for (Item input : lower.tools().getOrDefault(kind, List.of()))
+                        inputsByOutput.get(resultFor(input, results)).add(input);
+                }
+                inputsByOutput.forEach((output, inputs) -> {
+                    if (!inputs.isEmpty())
+                        out.add(new Display(target, kind, List.copyOf(inputs), materials, output, target.levelCost()));
                 });
-            }
-            if (!inputs.isEmpty())
-                out.add(new Display(target, List.copyOf(inputs), List.copyOf(outputs), materials, scaledXp(target)));
+            });
         }
         return out;
-    }
-
-    private static int scaledXp(Tier tier) {
-        return UpgradeMath.clampXp((int) Math.round(tier.xpCost() * ForgingConfig.xpMultiplier()));
     }
 
     // ---------------------------------------------------------------- building
 
     private static UpgradeTable build(Registry<TierDefinition> registry) {
-        List<String> types = ForgingConfig.toolTypes().stream().map(s -> s.toLowerCase(Locale.ROOT).trim())
-                .distinct().sorted(Comparator.comparingInt(String::length).reversed()).toList();
+        ToolTypes types = ForgingConfig.toolTypes();
         Set<Item> excluded = new HashSet<>();
         for (String id : ForgingConfig.excludedItems()) {
             Identifier parsed = Identifier.tryParse(id);
             if (parsed != null) BuiltInRegistries.ITEM.getOptional(parsed).ifPresent(excluded::add);
         }
 
-        // Item path -> items (vanilla first, then by namespace) for "<material>_<type>" lookups.
+        // Item path -> items (vanilla first, then by namespace) for "<material>_<suffix>" lookups.
         Map<String, List<Item>> byPath = new HashMap<>();
-        BuiltInRegistries.ITEM.entrySet().stream()
-                .sorted(Comparator.comparing((Map.Entry<ResourceKey<Item>, Item> e) -> !e.getKey().identifier().getNamespace().equals("minecraft"))
-                        .thenComparing(e -> e.getKey().identifier().toString()))
-                .forEach(e -> byPath.computeIfAbsent(e.getKey().identifier().getPath(), k -> new ArrayList<>()).add(e.getValue()));
+        sortedItems().forEach(e -> byPath.computeIfAbsent(e.getKey().identifier().getPath(), k -> new ArrayList<>()).add(e.getValue()));
 
         Set<Item> claimed = new HashSet<>();
         List<Tier> tiers = new ArrayList<>();
@@ -157,24 +164,23 @@ public final class UpgradeTable {
         for (var entry : defs) {
             TierDefinition def = entry.getValue();
             Map<String, List<Item>> tools = new LinkedHashMap<>();
-            def.tools().forEach((type, ids) -> {
+            def.tools().forEach((name, ids) -> {
                 for (Identifier id : ids) {
                     BuiltInRegistries.ITEM.getOptional(id)
                             .filter(item -> usable(item, excluded) && claimed.add(item))
-                            .ifPresent(item -> tools.computeIfAbsent(type.toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(item));
+                            .ifPresent(item -> tools.computeIfAbsent(types.kindOf(name), k -> new ArrayList<>()).add(item));
                 }
             });
-            def.auto().ifPresent(material -> {
-                for (String type : types)
-                    for (Item item : byPath.getOrDefault(material + "_" + type, List.of()))
+            for (String material : def.auto())
+                for (ToolTypes.Suffix suffix : types.suffixes())
+                    for (Item item : byPath.getOrDefault(material + "_" + suffix.suffix(), List.of()))
                         if (usable(item, excluded) && claimed.add(item))
-                            tools.computeIfAbsent(type, k -> new ArrayList<>()).add(item);
-            });
+                            tools.computeIfAbsent(suffix.kind(), k -> new ArrayList<>()).add(item);
             if (tools.isEmpty()) continue;
             List<String> material = !def.material().isEmpty() ? def.material()
-                    : def.auto().map(a -> List.of("#c:storage_blocks/" + a)).orElse(List.of());
-            int xp = def.xpCost().orElseGet(() -> UpgradeMath.defaultXpCost(def.rank()));
-            tiers.add(new Tier(entry.getKey().identifier(), def.rank(), MaterialSpec.parse(material), xp, freeze(tools), false));
+                    : def.auto().stream().map(a -> "#c:storage_blocks/" + a).toList();
+            tiers.add(new Tier(entry.getKey().identifier(), def.rank(), MaterialSpec.parse(material), def.xpCost(),
+                    freeze(tools), false));
         }
 
         if (ForgingConfig.discoverUnknown()) tiers.addAll(discover(tiers, types, excluded, claimed));
@@ -183,31 +189,30 @@ public final class UpgradeTable {
         LOG.info("Forging Tier: {} tiers resolved ({} auto-discovered)", tiers.size(),
                 tiers.stream().filter(Tier::discovered).count());
         for (Tier tier : tiers)
-            LOG.info("  {} rank={} xp={} material={} tools={}{}", tier.id(), tier.rank(), tier.xpCost(),
-                    tier.material().displayItems().size() + " item(s)", tier.tools().keySet(),
+            LOG.info("  {} rank={} material={} tools={}{}", tier.id(), tier.rank(),
+                    tier.material().displayItems().stream().map(i -> BuiltInRegistries.ITEM.getKey(i).toString()).toList(),
+                    tier.tools().entrySet().stream().map(e -> e.getKey() + "x" + e.getValue().size()).toList(),
                     tier.discovered() ? " [auto]" : "");
         return new UpgradeTable(tiers);
     }
 
-    /** Groups unclaimed "<material>_<type>" tools whose material has a storage block tag. */
-    private static List<Tier> discover(List<Tier> known, List<String> types, Set<Item> excluded, Set<Item> claimed) {
+    /** Groups unclaimed "<material>_<suffix>" tools whose material has a storage block tag. */
+    private static List<Tier> discover(List<Tier> known, ToolTypes types, Set<Item> excluded, Set<Item> claimed) {
         Map<String, Map<String, List<Item>>> groups = new LinkedHashMap<>();
-        BuiltInRegistries.ITEM.entrySet().stream()
-                .sorted(Comparator.comparing(e -> e.getKey().identifier().toString()))
-                .forEach(e -> {
-                    Item item = e.getValue();
-                    if (claimed.contains(item) || !usable(item, excluded)) return;
-                    String path = e.getKey().identifier().getPath();
-                    for (String type : types) { // longest suffix first
-                        String suffix = "_" + type;
-                        if (path.endsWith(suffix) && path.length() > suffix.length()) {
-                            String material = path.substring(0, path.length() - suffix.length());
-                            groups.computeIfAbsent(material, k -> new LinkedHashMap<>())
-                                    .computeIfAbsent(type, k -> new ArrayList<>()).add(item);
-                            return;
-                        }
-                    }
-                });
+        sortedItems().forEach(e -> {
+            Item item = e.getValue();
+            if (claimed.contains(item) || !usable(item, excluded)) return;
+            String path = e.getKey().identifier().getPath();
+            for (ToolTypes.Suffix suffix : types.suffixes()) { // longest suffix first
+                String tail = "_" + suffix.suffix();
+                if (path.endsWith(tail) && path.length() > tail.length()) {
+                    String material = path.substring(0, path.length() - tail.length());
+                    groups.computeIfAbsent(material, k -> new LinkedHashMap<>())
+                            .computeIfAbsent(suffix.kind(), k -> new ArrayList<>()).add(item);
+                    return;
+                }
+            }
+        });
 
         List<UpgradeMath.Anchor> anchors = known.stream()
                 .sorted(Comparator.comparingInt(Tier::rank))
@@ -216,17 +221,22 @@ public final class UpgradeTable {
         List<Tier> found = new ArrayList<>();
         groups.forEach((material, tools) -> {
             Identifier tagId = Identifier.tryParse("c:storage_blocks/" + material);
-            if (tagId == null) return;
+            Identifier id = Identifier.tryParse(ForgingTier.ID + ":auto/" + material);
+            if (tagId == null || id == null) return;
             TagKey<Item> tag = TagKey.create(Registries.ITEM, tagId);
             if (!BuiltInRegistries.ITEM.getTagOrEmpty(tag).iterator().hasNext()) return;
             tools.values().forEach(claimed::addAll);
             int rank = UpgradeMath.interpolateRank(anchors, referenceDurability(tools));
-            Identifier id = Identifier.tryParse(ForgingTier.ID + ":auto/" + material);
-            if (id == null) return;
-            found.add(new Tier(id, rank, new MaterialSpec(List.of(), List.of(tag)),
-                    UpgradeMath.defaultXpCost(rank), freeze(tools), true));
+            found.add(new Tier(id, rank, new MaterialSpec(List.of(), List.of(tag)), Optional.empty(), freeze(tools), true));
         });
         return found;
+    }
+
+    private static List<Map.Entry<ResourceKey<Item>, Item>> sortedItems() {
+        return BuiltInRegistries.ITEM.entrySet().stream()
+                .sorted(Comparator.comparing((Map.Entry<ResourceKey<Item>, Item> e) -> !e.getKey().identifier().getNamespace().equals("minecraft"))
+                        .thenComparing(e -> e.getKey().identifier().toString()))
+                .toList();
     }
 
     private static int referenceDurability(Map<String, List<Item>> tools) {

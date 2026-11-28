@@ -1,0 +1,9 @@
+{
+  "rank": 60,
+  "auto": [
+    "flint"
+  ],
+  "material": [
+    "#c:storage_blocks/flint"
+  ]
+}

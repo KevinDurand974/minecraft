@@ -1,0 +1,9 @@
+{
+  "rank": 110,
+  "auto": [
+    "sandstone"
+  ],
+  "material": [
+    "*:compressed_sandstone"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "rank": 290,
+  "auto": [
+    "ironwood"
+  ],
+  "material": [
+    "#c:storage_blocks/ironwood",
+    "twilightforest:ironwood_block"
+  ]
+}

@@ -1,4 +1,9 @@
 {
   "rank": 320,
-  "auto": "osmium"
+  "auto": [
+    "osmium"
+  ],
+  "material": [
+    "#c:storage_blocks/osmium"
+  ]
 }

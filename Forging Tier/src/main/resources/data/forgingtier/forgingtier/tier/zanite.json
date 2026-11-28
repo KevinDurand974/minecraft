@@ -1,0 +1,10 @@
+{
+  "rank": 320,
+  "auto": [
+    "zanite"
+  ],
+  "material": [
+    "#c:storage_blocks/zanite",
+    "aether:block_of_zanite"
+  ]
+}

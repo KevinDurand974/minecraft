@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "forgingtier:compat_block_active",
+      "block": "compressed_sandstone"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "forgingtier:compressed_sandstone"
+  ],
+  "result": {
+    "id": "minecraft:sandstone",
+    "count": 9
+  }
+}

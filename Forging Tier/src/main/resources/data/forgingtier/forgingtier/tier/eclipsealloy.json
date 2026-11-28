@@ -1,0 +1,10 @@
+{
+  "rank": 550,
+  "auto": [
+    "eclipsealloy"
+  ],
+  "material": [
+    "#c:storage_blocks/eclipsealloy",
+    "justdirethings:eclipsealloy_block"
+  ]
+}

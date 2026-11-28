@@ -3,6 +3,14 @@
     {
       "id": "forgingtier:compressed_cobblestone",
       "required": false
+    },
+    {
+      "id": "forgingtier:compressed_sandstone",
+      "required": false
+    },
+    {
+      "id": "forgingtier:gem_obsidian_block",
+      "required": false
     }
   ]
 }

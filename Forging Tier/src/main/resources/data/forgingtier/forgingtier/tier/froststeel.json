@@ -1,0 +1,10 @@
+{
+  "rank": 330,
+  "auto": [
+    "froststeel"
+  ],
+  "material": [
+    "#c:storage_blocks/froststeel",
+    "undergarden:froststeel_block"
+  ]
+}

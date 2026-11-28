@@ -1,0 +1,10 @@
+{
+  "rank": 420,
+  "auto": [
+    "gravitite"
+  ],
+  "material": [
+    "#c:storage_blocks/gravitite",
+    "aether:block_of_gravitite"
+  ]
+}

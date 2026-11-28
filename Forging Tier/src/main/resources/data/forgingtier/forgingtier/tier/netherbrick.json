@@ -1,0 +1,10 @@
+{
+  "rank": 120,
+  "auto": [
+    "netherbrick",
+    "nether_brick"
+  ],
+  "material": [
+    "minecraft:nether_bricks"
+  ]
+}

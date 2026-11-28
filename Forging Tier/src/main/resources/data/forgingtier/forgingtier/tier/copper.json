@@ -1,13 +1,9 @@
 {
   "rank": 200,
-  "material": "#c:storage_blocks/copper",
-  "xp_cost": 3,
-  "tools": {
-    "pickaxe": "minecraft:copper_pickaxe",
-    "axe": "minecraft:copper_axe",
-    "shovel": "minecraft:copper_shovel",
-    "hoe": "minecraft:copper_hoe",
-    "sword": "minecraft:copper_sword",
-    "spear": "minecraft:copper_spear"
-  }
+  "auto": [
+    "copper"
+  ],
+  "material": [
+    "#c:storage_blocks/copper"
+  ]
 }

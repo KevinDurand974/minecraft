@@ -1,4 +1,9 @@
 {
   "rank": 280,
-  "auto": "invar"
+  "auto": [
+    "invar"
+  ],
+  "material": [
+    "#c:storage_blocks/invar"
+  ]
 }

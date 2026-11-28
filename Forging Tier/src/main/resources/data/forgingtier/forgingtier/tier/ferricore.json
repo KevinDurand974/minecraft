@@ -1,0 +1,10 @@
+{
+  "rank": 320,
+  "auto": [
+    "ferricore"
+  ],
+  "material": [
+    "#c:storage_blocks/ferricore",
+    "justdirethings:ferricore_block"
+  ]
+}

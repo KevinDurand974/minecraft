@@ -1,4 +1,9 @@
 {
   "rank": 450,
-  "auto": "refined_obsidian"
+  "auto": [
+    "refined_obsidian"
+  ],
+  "material": [
+    "#c:storage_blocks/refined_obsidian"
+  ]
 }

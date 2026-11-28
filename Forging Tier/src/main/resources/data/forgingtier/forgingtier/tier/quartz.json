@@ -1,0 +1,10 @@
+{
+  "rank": 235,
+  "auto": [
+    "quartz"
+  ],
+  "material": [
+    "#c:storage_blocks/quartz",
+    "minecraft:quartz_block"
+  ]
+}

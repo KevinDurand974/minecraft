@@ -1,0 +1,10 @@
+{
+  "rank": 380,
+  "auto": [
+    "blazegold"
+  ],
+  "material": [
+    "#c:storage_blocks/blazegold",
+    "justdirethings:blazegold_block"
+  ]
+}

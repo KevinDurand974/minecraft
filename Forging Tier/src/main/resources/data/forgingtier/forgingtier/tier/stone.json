@@ -1,16 +1,10 @@
 {
   "rank": 100,
+  "auto": [
+    "stone"
+  ],
   "material": [
     "#c:storage_blocks/cobblestone",
     "*:compressed_cobblestone"
-  ],
-  "xp_cost": 2,
-  "tools": {
-    "pickaxe": "minecraft:stone_pickaxe",
-    "axe": "minecraft:stone_axe",
-    "shovel": "minecraft:stone_shovel",
-    "hoe": "minecraft:stone_hoe",
-    "sword": "minecraft:stone_sword",
-    "spear": "minecraft:stone_spear"
-  }
+  ]
 }

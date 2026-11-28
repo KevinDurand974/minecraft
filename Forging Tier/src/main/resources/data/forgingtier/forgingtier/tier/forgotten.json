@@ -1,0 +1,10 @@
+{
+  "rank": 480,
+  "auto": [
+    "forgotten"
+  ],
+  "material": [
+    "#c:storage_blocks/forgotten_metal",
+    "undergarden:forgotten_block"
+  ]
+}

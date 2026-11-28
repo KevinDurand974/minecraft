@@ -1,13 +1,9 @@
 {
   "rank": 400,
-  "material": "#c:storage_blocks/diamond",
-  "xp_cost": 10,
-  "tools": {
-    "pickaxe": "minecraft:diamond_pickaxe",
-    "axe": "minecraft:diamond_axe",
-    "shovel": "minecraft:diamond_shovel",
-    "hoe": "minecraft:diamond_hoe",
-    "sword": "minecraft:diamond_sword",
-    "spear": "minecraft:diamond_spear"
-  }
+  "auto": [
+    "diamond"
+  ],
+  "material": [
+    "#c:storage_blocks/diamond"
+  ]
 }

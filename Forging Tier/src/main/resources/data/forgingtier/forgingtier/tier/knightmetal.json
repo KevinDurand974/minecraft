@@ -1,0 +1,10 @@
+{
+  "rank": 410,
+  "auto": [
+    "knightmetal"
+  ],
+  "material": [
+    "#c:storage_blocks/knightmetal",
+    "twilightforest:knightmetal_block"
+  ]
+}

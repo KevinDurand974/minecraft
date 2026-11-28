@@ -1,0 +1,11 @@
+{
+  "rank": 470,
+  "auto": [
+    "adamantite",
+    "adamantium"
+  ],
+  "material": [
+    "#c:storage_blocks/adamantite",
+    "#c:storage_blocks/adamantium"
+  ]
+}

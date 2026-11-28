@@ -1,4 +1,9 @@
 {
   "rank": 270,
-  "auto": "rose_gold"
+  "auto": [
+    "rose_gold"
+  ],
+  "material": [
+    "#c:storage_blocks/rose_gold"
+  ]
 }

@@ -1,4 +1,9 @@
 {
   "rank": 360,
-  "auto": "refined_glowstone"
+  "auto": [
+    "refined_glowstone"
+  ],
+  "material": [
+    "#c:storage_blocks/refined_glowstone"
+  ]
 }

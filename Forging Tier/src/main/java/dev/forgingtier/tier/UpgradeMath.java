@@ -20,11 +20,6 @@ public final class UpgradeMath {
         return Math.max(0, Math.min(newMax - 1, damage));
     }
 
-    /** Default level cost when a tier file does not specify one. */
-    public static int defaultXpCost(int rank) {
-        return clampXp((int) Math.round(rank / 40.0));
-    }
-
     public static int clampXp(int cost) {
         return Math.max(1, Math.min(MAX_XP_COST, cost));
     }

@@ -1,0 +1,10 @@
+{
+  "rank": 220,
+  "auto": [
+    "amethyst"
+  ],
+  "material": [
+    "#c:storage_blocks/amethyst",
+    "minecraft:amethyst_block"
+  ]
+}

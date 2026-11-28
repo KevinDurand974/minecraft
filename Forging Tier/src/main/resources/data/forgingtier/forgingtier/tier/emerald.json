@@ -1,4 +1,9 @@
 {
   "rank": 380,
-  "auto": "emerald"
+  "auto": [
+    "emerald"
+  ],
+  "material": [
+    "#c:storage_blocks/emerald"
+  ]
 }

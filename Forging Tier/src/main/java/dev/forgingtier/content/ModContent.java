@@ -1,84 +1,55 @@
 package dev.forgingtier.content;
 
 import dev.forgingtier.ForgingTier;
-import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
- * The stone-tier upgrade material: nine cobblestone packed into one block.
- *
- * <p>Only registered when no other mod already provides a block named exactly {@code compressed_cobblestone}
- * (any namespace). NeoForge dispatches {@link RegisterEvent} phase by phase across <em>all</em> mods, so a
- * {@link EventPriority#LOWEST} listener runs after every other mod's normal registrations. When skipped, our
- * recipes/loot table are disabled by {@code neoforge:registered} conditions, tag entries are optional, and the
- * stone tier accepts the other mod's block through its {@code *:compressed_cobblestone} material entry.
+ * Upgrade-material blocks, each provided only when needed (see {@link CompatBlock}). NeoForge dispatches
+ * {@link RegisterEvent} phase by phase across <em>all</em> mods, so the {@link EventPriority#LOWEST} listener runs
+ * after every other mod's normal registrations and can see whether one already ships the same block.
  */
 public final class ModContent {
-    private static final Logger LOG = LoggerFactory.getLogger(ModContent.class);
-    public static final String COMPRESSED_COBBLESTONE_PATH = "compressed_cobblestone";
-    private static final Identifier COMPRESSED_COBBLESTONE_ID = Identifier.fromNamespaceAndPath(ForgingTier.ID, COMPRESSED_COBBLESTONE_PATH);
+    /** Stone tier: 9 cobblestone. Always useful. */
+    public static final CompatBlock COMPRESSED_COBBLESTONE = new CompatBlock("compressed_cobblestone",
+            p -> p.mapColor(MapColor.STONE).strength(3.0F, 9.0F).requiresCorrectToolForDrops().sound(SoundType.STONE),
+            () -> true, () -> true);
 
-    private static Block ownBlock;
-    private static Item ownItem;
-    private static Identifier externalBlock;
+    /** Sandstone tier (Cyclic...): 9 sandstone. Only useful when some mod has sandstone tools. */
+    public static final CompatBlock COMPRESSED_SANDSTONE = new CompatBlock("compressed_sandstone",
+            p -> p.mapColor(MapColor.SAND).strength(2.4F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.STONE),
+            () -> true, () -> CompatBlock.toolsExist("sandstone"));
+
+    /** Cyclic's crystallized obsidian tier: 8 crystallized obsidian around a diamond block. Only with Cyclic. */
+    public static final CompatBlock GEM_OBSIDIAN_BLOCK = new CompatBlock("gem_obsidian_block",
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(50.0F, 1200.0F).requiresCorrectToolForDrops()
+                    .sound(SoundType.AMETHYST),
+            () -> ModList.get().isLoaded("cyclic"), () -> true);
+
+    public static final List<CompatBlock> ALL = List.of(COMPRESSED_COBBLESTONE, COMPRESSED_SANDSTONE, GEM_OBSIDIAN_BLOCK);
 
     private ModContent() {}
 
     public static void register(IEventBus modBus) {
-        modBus.addListener(EventPriority.LOWEST, ModContent::onRegister);
+        modBus.addListener(EventPriority.LOWEST, (RegisterEvent event) -> ALL.forEach(block -> block.onRegister(event)));
         modBus.addListener(ModContent::creativeTabs);
     }
 
-    /** True when this mod registered its own block (no other mod provides one). */
-    public static boolean ownsCompressedCobblestone() {
-        return ownBlock != null;
-    }
-
-    /** The compressed cobblestone item in use: ours, or the other mod's. */
-    public static Optional<Item> compressedCobblestone() {
-        if (ownItem != null) return Optional.of(ownItem);
-        return externalBlock == null ? Optional.empty() : BuiltInRegistries.ITEM.getOptional(externalBlock);
-    }
-
-    private static void onRegister(RegisterEvent event) {
-        if (event.getRegistryKey() == Registries.BLOCK) {
-            Registry<Block> blocks = event.getRegistry(Registries.BLOCK);
-            Optional<Identifier> other = blocks.keySet().stream()
-                    .filter(id -> id.getPath().equals(COMPRESSED_COBBLESTONE_PATH) && !id.getNamespace().equals(ForgingTier.ID))
-                    .min(Comparator.comparing(Identifier::toString));
-            if (other.isPresent()) {
-                externalBlock = other.get();
-                LOG.info("Forging Tier: using {} provided by another mod; not registering {}", externalBlock, COMPRESSED_COBBLESTONE_ID);
-                return;
-            }
-            event.register(Registries.BLOCK, COMPRESSED_COBBLESTONE_ID, () -> ownBlock = new Block(BlockBehaviour.Properties.of()
-                    .setId(ResourceKey.create(Registries.BLOCK, COMPRESSED_COBBLESTONE_ID))
-                    .mapColor(MapColor.STONE).strength(3.0F, 9.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)));
-        } else if (event.getRegistryKey() == Registries.ITEM && ownBlock != null) {
-            event.register(Registries.ITEM, COMPRESSED_COBBLESTONE_ID, () -> ownItem = new BlockItem(ownBlock, new Item.Properties()
-                    .setId(ResourceKey.create(Registries.ITEM, COMPRESSED_COBBLESTONE_ID)).useBlockDescriptionPrefix()));
-        }
+    public static Optional<CompatBlock> byPath(String path) {
+        return ALL.stream().filter(block -> block.path().equals(path)).findFirst();
     }
 
     private static void creativeTabs(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS && ownItem != null) event.accept(ownItem);
+        if (event.getTabKey() != CreativeModeTabs.BUILDING_BLOCKS) return;
+        for (CompatBlock block : ALL)
+            if (block.active()) block.ownItem().ifPresent(event::accept);
     }
 }

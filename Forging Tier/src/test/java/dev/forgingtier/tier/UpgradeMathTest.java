@@ -35,10 +35,10 @@ class UpgradeMathTest {
     }
 
     @Test
-    void defaultXpCostIsClamped() {
-        assertEquals(1, UpgradeMath.defaultXpCost(0));
-        assertEquals(10, UpgradeMath.defaultXpCost(400));
-        assertEquals(39, UpgradeMath.defaultXpCost(100_000));
+    void xpCostIsClamped() {
+        assertEquals(1, UpgradeMath.clampXp(0));
+        assertEquals(5, UpgradeMath.clampXp(5));
+        assertEquals(39, UpgradeMath.clampXp(100));
     }
 
     @Test

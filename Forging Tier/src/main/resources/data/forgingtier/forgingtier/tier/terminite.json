@@ -1,0 +1,10 @@
+{
+  "rank": 420,
+  "auto": [
+    "terminite"
+  ],
+  "material": [
+    "#c:storage_blocks/terminite",
+    "betterend:terminite_block"
+  ]
+}

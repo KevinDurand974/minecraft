@@ -1,0 +1,11 @@
+{
+  "rank": 430,
+  "auto": [
+    "mythril",
+    "mithril"
+  ],
+  "material": [
+    "#c:storage_blocks/mythril",
+    "#c:storage_blocks/mithril"
+  ]
+}
