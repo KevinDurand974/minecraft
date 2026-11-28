@@ -1,0 +1,11 @@
+{
+  "rank": 0,
+  "tools": {
+    "pickaxe": "minecraft:wooden_pickaxe",
+    "axe": "minecraft:wooden_axe",
+    "shovel": "minecraft:wooden_shovel",
+    "hoe": "minecraft:wooden_hoe",
+    "sword": "minecraft:wooden_sword",
+    "spear": "minecraft:wooden_spear"
+  }
+}

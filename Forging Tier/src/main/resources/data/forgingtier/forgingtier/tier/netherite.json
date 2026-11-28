@@ -1,0 +1,13 @@
+{
+  "rank": 500,
+  "material": "#c:storage_blocks/netherite",
+  "xp_cost": 15,
+  "tools": {
+    "pickaxe": "minecraft:netherite_pickaxe",
+    "axe": "minecraft:netherite_axe",
+    "shovel": "minecraft:netherite_shovel",
+    "hoe": "minecraft:netherite_hoe",
+    "sword": "minecraft:netherite_sword",
+    "spear": "minecraft:netherite_spear"
+  }
+}

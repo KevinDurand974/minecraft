@@ -1,0 +1,13 @@
+{
+  "rank": 50,
+  "material": "#c:storage_blocks/gold",
+  "xp_cost": 2,
+  "tools": {
+    "pickaxe": "minecraft:golden_pickaxe",
+    "axe": "minecraft:golden_axe",
+    "shovel": "minecraft:golden_shovel",
+    "hoe": "minecraft:golden_hoe",
+    "sword": "minecraft:golden_sword",
+    "spear": "minecraft:golden_spear"
+  }
+}

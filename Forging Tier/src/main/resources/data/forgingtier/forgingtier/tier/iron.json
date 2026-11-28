@@ -1,0 +1,13 @@
+{
+  "rank": 300,
+  "material": "#c:storage_blocks/iron",
+  "xp_cost": 5,
+  "tools": {
+    "pickaxe": "minecraft:iron_pickaxe",
+    "axe": "minecraft:iron_axe",
+    "shovel": "minecraft:iron_shovel",
+    "hoe": "minecraft:iron_hoe",
+    "sword": "minecraft:iron_sword",
+    "spear": "minecraft:iron_spear"
+  }
+}

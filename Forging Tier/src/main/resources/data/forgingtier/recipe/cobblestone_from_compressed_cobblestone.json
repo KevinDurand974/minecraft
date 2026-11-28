@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "forgingtier:compressed_cobblestone"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "forgingtier:compressed_cobblestone"
+  ],
+  "result": {
+    "id": "minecraft:cobblestone",
+    "count": 9
+  }
+}

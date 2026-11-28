@@ -1,0 +1,19 @@
+{
+  "block.forgingtier.compressed_cobblestone": "Compressed Cobblestone",
+  "jei.forgingtier.category": "Forging Tier",
+  "jei.forgingtier.target": "→ %s",
+  "jei.forgingtier.xp_cost": "%s lvl",
+  "jei.forgingtier.hint.keeps": "Keeps enchantments, name and all other data",
+  "jei.forgingtier.hint.durability": "Wear is carried over proportionally",
+  "jei.forgingtier.hint.consumes": "Consumes one material block in an anvil",
+  "tier.forgingtier.wood": "Wood",
+  "tier.forgingtier.gold": "Gold",
+  "tier.forgingtier.stone": "Stone",
+  "tier.forgingtier.copper": "Copper",
+  "tier.forgingtier.iron": "Iron",
+  "tier.forgingtier.diamond": "Diamond",
+  "tier.forgingtier.netherite": "Netherite",
+  "tier.forgingtier.lapis_lazuli": "Lapis Lazuli",
+  "tier.forgingtier.refined_glowstone": "Refined Glowstone",
+  "tier.forgingtier.refined_obsidian": "Refined Obsidian"
+}
