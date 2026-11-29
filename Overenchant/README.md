@@ -23,6 +23,15 @@ Multiplies the drops that **Fortune** already boosts (ores, crops, glowstone…)
 - **Obtaining**: enchanting table (rare, weight 1; levels up to ~IV), loot chests, librarian villagers.
   Combine two books in an anvil to reach V and VI.
 
+## Luck (`overenchant:luck`, I–V)
+
+Armor enchantment: **+1 Luck per level** on each worn piece, via the vanilla `minecraft:attributes`
+enchantment effect (no code). Pieces stack (vanilla suffixes the modifier id per slot): up to +20 with
+four pieces at V. Luck improves fishing loot and any loot table that uses `quality`.
+
+- Goes on helmet, chestplate, leggings and boots (`#minecraft:enchantable/armor`).
+- **Obtaining**: enchanting table (weight 2), loot chests, librarian villagers.
+
 ## How it works
 
 - `data/overenchant/enchantment/extra_fortune.json`: the enchantment (data-driven), plus the vanilla tags

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "overenchant:extra_fortune"
+    "overenchant:extra_fortune",
+    "overenchant:luck"
   ]
 }

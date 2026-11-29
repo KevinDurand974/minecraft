@@ -1,4 +1,6 @@
 {
   "enchantment.overenchant.extra_fortune": "Extra Fortune",
-  "enchantment.overenchant.extra_fortune.desc": "Multiplies Fortune drops (x1.5 to x4) if the tool also has Fortune, but the tool wears out faster (x1.5 to x3)."
+  "enchantment.overenchant.extra_fortune.desc": "Multiplies Fortune drops (x1.5 to x4) if the tool also has Fortune, but the tool wears out faster (x1.5 to x3).",
+  "enchantment.overenchant.luck": "Luck",
+  "enchantment.overenchant.luck.desc": "Grants +1 Luck per level on each worn armor piece (better fishing loot and luck-based loot tables)."
 }
