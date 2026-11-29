@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "overenchant:extra_fortune",
-    "overenchant:luck"
+    "overenchant:luck",
+    "overenchant:soft_landing"
   ]
 }

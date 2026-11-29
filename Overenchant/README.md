@@ -1,7 +1,7 @@
 # Overenchant
 
 NeoForge mod for **Minecraft 26.1.2** (NeoForge 26.1.2.126, Java 25).
-Stronger variations of vanilla enchantments, each with a drawback.
+New enchantments and stronger variations of vanilla ones.
 
 ## Extra Fortune (`overenchant:extra_fortune`, I–VI)
 
@@ -31,6 +31,14 @@ four pieces at V. Luck improves fishing loot and any loot table that uses `quali
 
 - Goes on helmet, chestplate, leggings and boots (`#minecraft:enchantable/armor`).
 - **Obtaining**: enchanting table (weight 2), loot chests, librarian villagers.
+
+## Soft Landing (`overenchant:soft_landing`, I)
+
+Boots enchantment: **cancels all fall damage** via the vanilla `minecraft:damage_immunity` enchantment effect
+(no code). Damage that bypasses invulnerability (`/kill`, void) still applies.
+
+- Goes on boots (`#minecraft:enchantable/foot_armor`). Incompatible with Feather Falling.
+- **Obtaining**: enchanting table (rare, weight 1), loot chests, librarian villagers.
 
 ## How it works
 

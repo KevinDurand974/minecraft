@@ -2,5 +2,7 @@
   "enchantment.overenchant.extra_fortune": "Fortune accrue",
   "enchantment.overenchant.extra_fortune.desc": "Multiplie les butins de Fortune (x1,5 à x4) si l'outil a aussi Fortune, mais l'outil s'use plus vite (x1,5 à x3).",
   "enchantment.overenchant.luck": "Chance",
-  "enchantment.overenchant.luck.desc": "Donne +1 de Chance par niveau par pièce d'armure portée (meilleure pêche et butins basés sur la chance)."
+  "enchantment.overenchant.luck.desc": "Donne +1 de Chance par niveau par pièce d'armure portée (meilleure pêche et butins basés sur la chance).",
+  "enchantment.overenchant.soft_landing": "Atterrissage en douceur",
+  "enchantment.overenchant.soft_landing.desc": "Annule tous les dégâts de chute. Incompatible avec Chute amortie."
 }

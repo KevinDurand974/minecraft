@@ -7,7 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Stronger variations of vanilla enchantments, each with a drawback.
+New enchantments and stronger variations of vanilla ones.
 Extra Fortune: multiplies Fortune drops, but the tool wears out faster.
 '''
 
