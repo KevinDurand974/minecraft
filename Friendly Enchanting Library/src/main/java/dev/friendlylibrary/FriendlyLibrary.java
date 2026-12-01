@@ -8,5 +8,6 @@ public class FriendlyLibrary {
     public static final String ID = "friendly_enchanting_library";
 
     public FriendlyLibrary(IEventBus modBus) {
+        dev.friendlylibrary.content.ModContent.register(modBus);
     }
 }

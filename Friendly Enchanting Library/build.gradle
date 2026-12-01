@@ -123,9 +123,6 @@ configurations {
 dependencies {
     testImplementation platform('org.junit:junit-bom:5.12.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
-    // Match the game's libraries for standalone attachment-codec tests (no Minecraft bootstrap).
-    testImplementation 'com.mojang:datafixerupper:9.0.19'
-    testImplementation 'com.google.code.gson:gson:2.13.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     // Example optional mod dependency with JEI
