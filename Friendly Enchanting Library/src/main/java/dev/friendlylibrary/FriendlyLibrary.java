@@ -9,5 +9,6 @@ public class FriendlyLibrary {
 
     public FriendlyLibrary(IEventBus modBus) {
         dev.friendlylibrary.content.ModContent.register(modBus);
+        modBus.addListener(dev.friendlylibrary.network.LibraryPackets::register);
     }
 }

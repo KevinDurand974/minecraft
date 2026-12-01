@@ -3,6 +3,7 @@ package dev.friendlylibrary.content;
 import dev.friendlylibrary.FriendlyLibrary;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -23,6 +25,7 @@ public final class ModContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FriendlyLibrary.ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, FriendlyLibrary.ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, FriendlyLibrary.ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<LibraryStock>> STOCK =
             COMPONENTS.register("stock", () -> DataComponentType.<LibraryStock>builder()
@@ -40,6 +43,10 @@ public final class ModContent {
             ENTITIES.register("friendly_enchanting_library",
                     () -> new BlockEntityType<>(LibraryBlockEntity::new, LIBRARY_BLOCK.get()));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<LibraryMenu>> LIBRARY_MENU =
+            MENUS.register("friendly_enchanting_library", () -> IMenuTypeExtension.create(
+                    (id, inventory, buffer) -> new LibraryMenu(id, inventory, buffer.readBlockPos())));
+
     private ModContent() {}
 
     public static void register(IEventBus modBus) {
@@ -47,6 +54,7 @@ public final class ModContent {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
+        MENUS.register(modBus);
         modBus.addListener(ModContent::addCreativeContents);
         modBus.addListener((RegisterCapabilitiesEvent event) ->
                 event.registerBlockEntity(Capabilities.Item.BLOCK, LIBRARY_ENTITY.get(),

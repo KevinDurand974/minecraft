@@ -2,6 +2,8 @@ package dev.friendlylibrary.content;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -29,9 +31,12 @@ public final class LibraryBlock extends BaseEntityBlock {
     @Override protected boolean useShapeForLightOcclusion(BlockState state) { return true; }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
 
-    /** Task 5 opens the menu here. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return InteractionResult.PASS;
+        if (player.isSpectator()) return InteractionResult.FAIL;
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof LibraryBlockEntity library)
+            server.openMenu(new SimpleMenuProvider((id, inventory, p) -> new LibraryMenu(id, inventory, library), getName()),
+                    buffer -> buffer.writeBlockPos(pos));
+        return InteractionResult.SUCCESS;
     }
 }
