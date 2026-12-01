@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "friendly_enchanting_library:stock"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "friendly_enchanting_library:friendly_enchanting_library"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "friendly_enchanting_library:blocks/friendly_enchanting_library"
+}

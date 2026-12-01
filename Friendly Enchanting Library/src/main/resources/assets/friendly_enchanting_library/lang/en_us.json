@@ -1,1 +1,4 @@
-{}
+{
+  "block.friendly_enchanting_library.friendly_enchanting_library": "Friendly Enchanting Library",
+  "tooltip.friendly_enchanting_library.stock": "%s enchantments, %s points"
+}

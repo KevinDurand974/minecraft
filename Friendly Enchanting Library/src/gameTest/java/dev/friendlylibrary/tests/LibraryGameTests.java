@@ -3,7 +3,9 @@ package dev.friendlylibrary.tests;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import dev.friendlylibrary.FriendlyLibrary;
+import dev.friendlylibrary.content.LibraryBlockEntity;
 import dev.friendlylibrary.content.LibraryStock;
+import dev.friendlylibrary.content.ModContent;
 import dev.friendlylibrary.content.Selection;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
@@ -29,7 +31,8 @@ public final class LibraryGameTests {
             DeferredRegister.create(Registries.TEST_FUNCTION, FriendlyLibrary.ID);
     private static final String[] NAMES = {"deposit_decomposes", "selection_respects_max_and_stock",
             "selection_respects_registry_compat", "book_has_selection_and_repair_cost", "debit_and_clamp",
-            "over_max_deposit_credits_but_caps", "unknown_enchantment_preserved"};
+            "over_max_deposit_credits_but_caps", "unknown_enchantment_preserved",
+            "place_and_save", "drop_keeps_stock", "shape_matches_model", "recipe_present"};
 
     public LibraryGameTests(IEventBus bus) {
         if (!Boolean.getBoolean("friendlylibrary.gameTests")) return;
@@ -40,6 +43,10 @@ public final class LibraryGameTests {
         FUNCTIONS.register("debit_and_clamp", () -> LibraryGameTests::debitAndClamp);
         FUNCTIONS.register("over_max_deposit_credits_but_caps", () -> LibraryGameTests::overMax);
         FUNCTIONS.register("unknown_enchantment_preserved", () -> LibraryGameTests::unknown);
+        FUNCTIONS.register("place_and_save", () -> LibraryGameTests::placeAndSave);
+        FUNCTIONS.register("drop_keeps_stock", () -> LibraryGameTests::dropKeepsStock);
+        FUNCTIONS.register("shape_matches_model", () -> LibraryGameTests::shapeMatchesModel);
+        FUNCTIONS.register("recipe_present", () -> LibraryGameTests::recipePresent);
         FUNCTIONS.register(bus);
         bus.addListener(LibraryGameTests::register);
     }
@@ -172,6 +179,81 @@ public final class LibraryGameTests {
         var sharp = ench(h, Enchantments.SHARPNESS);
         var after = stock.deposit(one(sharp, 1));
         h.assertTrue(after.points(ghost) == 7 && after.points(LibraryStock.id(sharp)) == 1, "Ghost survives deposit");
+        h.succeed();
+    }
+
+    private static final net.minecraft.core.BlockPos POS = new net.minecraft.core.BlockPos(0, 1, 0);
+
+    private static LibraryBlockEntity place(GameTestHelper h, LibraryStock stock) {
+        h.setBlock(POS, ModContent.LIBRARY_BLOCK.get());
+        var be = h.getBlockEntity(POS, LibraryBlockEntity.class);
+        be.setStock(stock);
+        return be;
+    }
+
+    private static void placeAndSave(GameTestHelper h) {
+        var sharp = ench(h, Enchantments.SHARPNESS);
+        var stock = stockOf(sharp, 5).deposit(one(sharp, 5)).deposit(one(sharp, 3)).deposit(one(sharp, 1));
+        var be = place(h, stock);
+        int v = be.version();
+        be.setStock(stock);
+        h.assertTrue(be.version() == v + 1, "setStock bumps version");
+        var tag = be.saveWithFullMetadata(h.getLevel().registryAccess());
+        var copy = new LibraryBlockEntity(h.absolutePos(POS), be.getBlockState());
+        copy.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, h.getLevel().registryAccess(), tag));
+        h.assertTrue(copy.stock().points(LibraryStock.id(sharp)) == 37, "Stock reloaded: " + copy.stock().entries());
+        h.assertTrue(LibraryBlockEntity.isDepositable(sel(h)), "Enchanted book is depositable");
+        h.assertTrue(!LibraryBlockEntity.isDepositable(new ItemStack(Items.BOOK)), "Plain book is not");
+        h.succeed();
+    }
+
+    private static ItemStack sel(GameTestHelper h) {
+        var book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.set(DataComponents.STORED_ENCHANTMENTS, one(ench(h, Enchantments.SHARPNESS), 2));
+        return book;
+    }
+
+    private static void dropKeepsStock(GameTestHelper h) {
+        var sharp = ench(h, Enchantments.SHARPNESS);
+        var stock = stockOf(sharp, 5).deposit(one(sharp, 5)).deposit(one(sharp, 3)).deposit(one(sharp, 1));
+        var be = place(h, stock);
+        var drops = net.minecraft.world.level.block.Block.getDrops(be.getBlockState(), h.getLevel(), h.absolutePos(POS), be);
+        h.assertTrue(drops.size() == 1 && drops.get(0).is(ModContent.LIBRARY_ITEM.get()), "One library item dropped: " + drops);
+        var dropped = drops.get(0).get(ModContent.STOCK.get());
+        h.assertTrue(stock.equals(dropped) || (dropped != null && dropped.entries().equals(stock.entries())), "Drop carries the stock");
+        h.setBlock(POS, net.minecraft.world.level.block.Blocks.AIR);
+        h.setBlock(POS, ModContent.LIBRARY_BLOCK.get());
+        var fresh = h.getBlockEntity(POS, LibraryBlockEntity.class);
+        h.assertTrue(fresh.stock().isEmpty(), "Fresh block starts empty");
+        fresh.applyComponentsFromItemStack(drops.get(0));
+        h.assertTrue(fresh.stock().entries().equals(stock.entries()), "Stock restored from item");
+        h.succeed();
+    }
+
+    private static void shapeMatchesModel(GameTestHelper h) {
+        var shape = ModContent.LIBRARY_BLOCK.get().defaultBlockState().getShape(h.getLevel(), h.absolutePos(POS));
+        h.assertTrue(shape.bounds().maxY > 1.1, "Mini bookshelf rises above the base");
+        h.assertTrue(containsPoint(shape, 0.5, 0.7, 0.5), "Contains the mini bookshelf");
+        h.assertTrue(!containsPoint(shape, 0.1, 0.9, 0.1), "No block above the base corner");
+        h.assertTrue(containsPoint(shape, 0.1, 0.5, 0.1), "Base covers the corner");
+        h.succeed();
+    }
+
+    private static boolean containsPoint(net.minecraft.world.phys.shapes.VoxelShape shape, double x, double y, double z) {
+        for (var box : shape.toAabbs()) if (box.contains(x, y, z)) return true;
+        return false;
+    }
+
+    private static void recipePresent(GameTestHelper h) {
+        var key = ResourceKey.create(Registries.RECIPE, id("friendly_enchanting_library"));
+        var holder = h.getLevel().getServer().getRecipeManager().byKey(key);
+        h.assertTrue(holder.isPresent(), "Recipe registered");
+        var items = new java.util.ArrayList<ItemStack>();
+        for (int i = 0; i < 9; i++) items.add(new ItemStack(i == 4 ? Items.NETHERITE_INGOT : Items.BOOKSHELF));
+        var recipe = (net.minecraft.world.item.crafting.ShapedRecipe) holder.get().value();
+        var result = recipe.assemble(net.minecraft.world.item.crafting.CraftingInput.of(3, 3, items));
+        h.assertTrue(result.is(ModContent.LIBRARY_ITEM.get()), "Recipe result is the library: " + result);
         h.succeed();
     }
 }
