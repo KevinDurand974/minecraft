@@ -19,7 +19,7 @@ public final class LibraryStock {
     public static final Codec<LibraryStock> CODEC =
             Codec.unboundedMap(Identifier.CODEC, Codec.LONG).xmap(LibraryStock::of, LibraryStock::entries);
     public static final StreamCodec<ByteBuf, LibraryStock> STREAM_CODEC =
-            ByteBufCodecs.<ByteBuf, Identifier, Long, Map<Identifier, Long>>map(n -> new TreeMap<>(), Identifier.STREAM_CODEC, ByteBufCodecs.VAR_LONG)
+            ByteBufCodecs.<ByteBuf, Identifier, Long, Map<Identifier, Long>>map(n -> new TreeMap<>(), Identifier.STREAM_CODEC, ByteBufCodecs.VAR_LONG, 4096)
                     .map(LibraryStock::of, LibraryStock::entries);
 
     private final Map<Identifier, Long> entries;

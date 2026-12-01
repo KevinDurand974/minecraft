@@ -46,7 +46,7 @@ public final class LibraryPackets {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
-        // The client handler for Sync is registered by the client screen (Task 6).
+        // The client-side Sync handler is registered in client/FriendlyLibraryClient.
         registrar.playToClient(Sync.TYPE, Sync.CODEC);
         registrar.playToServer(Adjust.TYPE, Adjust.CODEC, (request, context) -> context.enqueueWork(() -> {
             var player = context.player();

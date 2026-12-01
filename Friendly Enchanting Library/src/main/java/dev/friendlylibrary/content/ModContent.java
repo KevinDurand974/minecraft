@@ -38,7 +38,7 @@ public final class ModContent {
                     p -> p.strength(5F, 1200F).sound(SoundType.WOOD).pushReaction(PushReaction.BLOCK).noOcclusion());
     public static final DeferredItem<LibraryItem> LIBRARY_ITEM =
             ITEMS.registerItem("friendly_enchanting_library",
-                    p -> new LibraryItem(LIBRARY_BLOCK.get(), p.useBlockDescriptionPrefix()));
+                    p -> new LibraryItem(LIBRARY_BLOCK.get(), p.useBlockDescriptionPrefix().fireResistant()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LibraryBlockEntity>> LIBRARY_ENTITY =
             ENTITIES.register("friendly_enchanting_library",
                     () -> new BlockEntityType<>(LibraryBlockEntity::new, LIBRARY_BLOCK.get()));
@@ -58,7 +58,7 @@ public final class ModContent {
         modBus.addListener(ModContent::addCreativeContents);
         modBus.addListener((RegisterCapabilitiesEvent event) ->
                 event.registerBlockEntity(Capabilities.Item.BLOCK, LIBRARY_ENTITY.get(),
-                        (entity, side) -> new DepositHandler(entity)));
+                        (entity, side) -> entity.depositHandler()));
     }
 
     private static void addCreativeContents(BuildCreativeModeTabContentsEvent event) {

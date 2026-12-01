@@ -24,7 +24,7 @@ final class DepositHandler extends SnapshotJournal<LibraryStock> implements Reso
 
     @Override
     public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-        if (index != 0 || amount < 1) return 0;
+        if (index != 0 || amount < 1 || library.isRemoved()) return 0;
         var book = resource.toStack();
         if (!LibraryBlockEntity.isDepositable(book)) return 0;
         updateSnapshots(transaction);

@@ -39,12 +39,17 @@ repair cost = `2^ceil(log2 P) - 1` (e.g. Sharpness V = 16 points, so a repair co
 | 3-4 | 3 |
 | 5-8 | 7 |
 | 9-16 | 15 |
+| 17-32 | 31 |
 
 ## Keeping the stock
 
-- Breaking the library keeps its stock inside the item. The tooltip shows the book count and points.
+- Breaking the library keeps its stock inside the item. The tooltip shows the number of enchantments and the total points.
 - Blast resistance is 1200 (same as obsidian-class blocks).
-- Enchantments from mods that were later removed are kept in the stock but hidden.
+- Curses are stored too.
+- Enchantments from mods that were later removed are kept in the stock but hidden; they reappear if their mod returns.
+- Lines that are incompatible with the current selection are greyed out.
+- The library is immune to the Ender Dragon and the Wither, and the item is fireproof.
+- Breaking it in creative mode still drops the item with its stock.
 
 ## Build / run
 

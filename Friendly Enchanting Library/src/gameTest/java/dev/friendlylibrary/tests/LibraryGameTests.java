@@ -38,7 +38,7 @@ public final class LibraryGameTests {
             "deposit_handler_transactional", "hopper_feeds_library",
             "menu_compose_and_take", "menu_deposit_slot", "selection_clamps_when_stock_drops",
             "take_refused_when_unaffordable", "shift_take_full_inventory_no_debit", "adjust_unknown_id_ignored",
-            "sync_round_trip_and_apply", "adjust_after_stock_drop_clamps"};
+            "sync_round_trip_and_apply", "adjust_after_stock_drop_clamps", "creative_break_keeps_stock"};
 
     public LibraryGameTests(IEventBus bus) {
         if (!Boolean.getBoolean("friendlylibrary.gameTests")) return;
@@ -63,6 +63,7 @@ public final class LibraryGameTests {
         FUNCTIONS.register("adjust_unknown_id_ignored", () -> LibraryGameTests::adjustUnknown);
         FUNCTIONS.register("sync_round_trip_and_apply", () -> LibraryGameTests::syncRoundTrip);
         FUNCTIONS.register("adjust_after_stock_drop_clamps", () -> LibraryGameTests::adjustAfterDropClamps);
+        FUNCTIONS.register("creative_break_keeps_stock", () -> LibraryGameTests::creativeBreak);
         FUNCTIONS.register(bus);
         bus.addListener(LibraryGameTests::register);
     }
@@ -247,12 +248,32 @@ public final class LibraryGameTests {
         h.succeed();
     }
 
+    private static void creativeBreak(GameTestHelper h) {
+        var sharp = ench(h, Enchantments.SHARPNESS);
+        var stock = stockOf(sharp, 5);
+        var be = place(h, stock);
+        var p = player(h);
+        p.getAbilities().instabuild = true;
+        var abs = h.absolutePos(POS);
+        var state = h.getLevel().getBlockState(abs);
+        state.getBlock().playerWillDestroy(h.getLevel(), abs, state, p);
+        var items = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(2));
+        h.assertTrue(items.stream().anyMatch(e -> e.getItem().is(ModContent.LIBRARY_ITEM.get())
+                && stock.entries().equals(e.getItem().getOrDefault(ModContent.STOCK.get(), LibraryStock.EMPTY).entries())),
+                "Creative break dropped the library with its stock: " + items);
+        h.succeed();
+    }
+
     private static void shapeMatchesModel(GameTestHelper h) {
         var shape = ModContent.LIBRARY_BLOCK.get().defaultBlockState().getShape(h.getLevel(), h.absolutePos(POS));
         h.assertTrue(shape.bounds().maxY > 1.1, "Mini bookshelf rises above the base");
         h.assertTrue(containsPoint(shape, 0.5, 0.7, 0.5), "Contains the mini bookshelf");
         h.assertTrue(!containsPoint(shape, 0.1, 0.9, 0.1), "No block above the base corner");
         h.assertTrue(containsPoint(shape, 0.1, 0.5, 0.1), "Base covers the corner");
+        var state = ModContent.LIBRARY_BLOCK.get().defaultBlockState();
+        h.assertTrue(state.is(net.minecraft.tags.BlockTags.DRAGON_IMMUNE), "Dragon immune");
+        h.assertTrue(state.is(net.minecraft.tags.BlockTags.WITHER_IMMUNE), "Wither immune");
         h.succeed();
     }
 

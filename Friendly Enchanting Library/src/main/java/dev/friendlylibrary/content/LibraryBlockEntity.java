@@ -20,6 +20,14 @@ public final class LibraryBlockEntity extends BlockEntity {
         super(ModContent.LIBRARY_ENTITY.get(), pos, state);
     }
 
+    private DepositHandler depositHandler;
+
+    /** One hopper-facing handler per block entity, created on first capability query. */
+    DepositHandler depositHandler() {
+        if (depositHandler == null) depositHandler = new DepositHandler(this);
+        return depositHandler;
+    }
+
     public LibraryStock stock() { return stock; }
     public int version() { return version; }
 
