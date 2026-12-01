@@ -135,9 +135,13 @@ Infobulle : niveau max atteignable avec la réserve.
 - *Mon choix* — Bloc : se mine à la hache comme une bibliothèque, dureté ~5,
   résistance aux explosions 1200 (comme la netherite) pour protéger la réserve.
   Infobulle de l'item : nombre d'enchantements et total de points stockés.
-- *Mon choix* — Textures dérivées de la bibliothèque vanilla avec des touches de
-  netherite (comme Metalmorph a dérivé les siennes), item model 26.1
-  (`assets/<ns>/items/<name>.json`).
+- **Décidé (utilisateur)** — Forme : celle de la table d'enchantement (socle 12/16
+  de haut, aux couleurs de la netherite au lieu de l'obsidienne), surmontée d'une
+  **mini bibliothèque fixe** (~6×6×6 px, texture d'étagère) à la place du livre animé.
+  V1 = modèle JSON statique ; une version animée (flotte/tourne, BlockEntityRenderer)
+  est une amélioration possible plus tard. Bloc non plein (`noOcclusion`, hitbox
+  12/16 comme la table). Textures dérivées des textures vanilla (comme Metalmorph),
+  item model 26.1 (`assets/<ns>/items/<name>.json`).
 - Au builder : layout précis de l'écran, défilement, taille de la liste, son au dépôt.
 
 ## Tests attendus
