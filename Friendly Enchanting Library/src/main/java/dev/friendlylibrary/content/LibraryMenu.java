@@ -94,15 +94,19 @@ public final class LibraryMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        if (server() && (!synced || library.version() != lastSentVersion)) {
-            if (selection.clampTo(library.stock())) refreshOutput();
-            sendSync();
-        }
+        if (server() && (!synced || library.version() != lastSentVersion)) sendSync();
         super.broadcastChanges();
     }
 
+    /**
+     * Sends the state and marks the current version as seen. Any version change is clamped here first, so no caller
+     * (adjust included) can mark a stock change as "sent" without having clamped the selection to it.
+     */
     private void sendSync() {
         if (!server()) return;
+        if (!synced || library.version() != lastSentVersion) {
+            if (selection.clampTo(library.stock())) refreshOutput();
+        }
         lastSentVersion = library.version();
         synced = true;
         // Fake players (gametests, automation) have no real client to talk to.

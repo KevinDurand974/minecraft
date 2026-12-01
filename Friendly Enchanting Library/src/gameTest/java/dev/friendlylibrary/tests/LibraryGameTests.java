@@ -38,7 +38,7 @@ public final class LibraryGameTests {
             "deposit_handler_transactional", "hopper_feeds_library",
             "menu_compose_and_take", "menu_deposit_slot", "selection_clamps_when_stock_drops",
             "take_refused_when_unaffordable", "shift_take_full_inventory_no_debit", "adjust_unknown_id_ignored",
-            "sync_round_trip_and_apply"};
+            "sync_round_trip_and_apply", "adjust_after_stock_drop_clamps"};
 
     public LibraryGameTests(IEventBus bus) {
         if (!Boolean.getBoolean("friendlylibrary.gameTests")) return;
@@ -62,6 +62,7 @@ public final class LibraryGameTests {
         FUNCTIONS.register("shift_take_full_inventory_no_debit", () -> LibraryGameTests::shiftTakeFull);
         FUNCTIONS.register("adjust_unknown_id_ignored", () -> LibraryGameTests::adjustUnknown);
         FUNCTIONS.register("sync_round_trip_and_apply", () -> LibraryGameTests::syncRoundTrip);
+        FUNCTIONS.register("adjust_after_stock_drop_clamps", () -> LibraryGameTests::adjustAfterDropClamps);
         FUNCTIONS.register(bus);
         bus.addListener(LibraryGameTests::register);
     }
@@ -460,6 +461,25 @@ public final class LibraryGameTests {
         h.assertTrue(!menu.adjust(Identifier.parse("othermod:ghost"), true), "Unknown id ignored");
         h.assertTrue(!menu.adjust(Identifier.parse("othermod:ghost"), false), "Unknown id ignored (down)");
         h.assertTrue(menu.getSlot(1).getItem().isEmpty(), "Output still empty");
+        menu.removed(p);
+        h.succeed();
+    }
+
+    private static void adjustAfterDropClamps(GameTestHelper h) {
+        var sharp = ench(h, Enchantments.SHARPNESS); var unb = ench(h, Enchantments.UNBREAKING);
+        var be = place(h, stockOf(sharp, 5).deposit(one(unb, 3)));
+        var p = player(h);
+        var menu = new LibraryMenu(14, p.getInventory(), be);
+        for (int i = 0; i < 5; i++) h.assertTrue(menu.adjust(key(Enchantments.SHARPNESS), true), "Sharpness up " + i);
+        menu.broadcastChanges();
+        // Another viewer's take lowers Sharpness to 8; this menu's Adjust arrives before its broadcastChanges.
+        be.setStock(stockOf(sharp, 4).deposit(one(unb, 3)));
+        h.assertTrue(menu.adjust(key(Enchantments.UNBREAKING), true), "Unbreaking up");
+        menu.broadcastChanges();
+        var out = menu.getSlot(1).getItem();
+        h.assertTrue(stored(out).getLevel(sharp) == 4, "Sharpness clamped to IV: " + out);
+        h.assertTrue(stored(out).getLevel(unb) == 1, "Unbreaking I kept");
+        h.assertTrue(menu.getSlot(1).mayPickup(p), "Clamped book is takeable");
         menu.removed(p);
         h.succeed();
     }
