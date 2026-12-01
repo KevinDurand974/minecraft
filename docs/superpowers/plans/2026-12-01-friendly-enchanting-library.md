@@ -89,7 +89,7 @@ Block/item/menu id everywhere: `friendly_enchanting_library`.
 @Test void pointsDoubleEachLevel() { assertEquals(1, points(1)); assertEquals(2, points(2)); assertEquals(4, points(3)); assertEquals(16, points(5)); assertEquals(1L << 62, points(63)); }
 @Test void pointsRejectsAboveCap() { assertThrows(IllegalArgumentException.class, () -> points(64)); }
 @Test void saturates() { assertEquals(Long.MAX_VALUE, addSaturating(Long.MAX_VALUE - 1, 5)); }
-@Test void affordable() { assertEquals(4, maxAffordableLevel(37, 5)); assertEquals(5, maxAffordableLevel(16, 5)); assertEquals(1, maxAffordableLevel(3, 1)); assertEquals(0, maxAffordableLevel(0, 5)); assertEquals(8, maxAffordableLevel(512, 8)); assertEquals(63, maxAffordableLevel(Long.MAX_VALUE, 255)); }
+@Test void affordable() { assertEquals(4, maxAffordableLevel(15, 5)); assertEquals(5, maxAffordableLevel(37, 5)); assertEquals(5, maxAffordableLevel(16, 5)); assertEquals(1, maxAffordableLevel(3, 1)); assertEquals(0, maxAffordableLevel(0, 5)); assertEquals(8, maxAffordableLevel(512, 8)); assertEquals(63, maxAffordableLevel(Long.MAX_VALUE, 255)); }
 @Test void repairCostMatchesSpecExamples() { assertEquals(0, repairCost(1)); assertEquals(3, repairCost(4)); assertEquals(15, repairCost(16)); assertEquals(31, repairCost(21)); assertEquals(1, repairCost(2)); assertEquals(7, repairCost(5)); }
 ```
 
@@ -128,7 +128,7 @@ Block/item/menu id everywhere: `friendly_enchanting_library`.
 
 - [ ] **Step 1: Write the failing gametests** (enchantment holders looked up through `h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)`):
   - `deposit_decomposes` — book Sharpness III + Unbreaking II → `points(sharpness)==4`, `points(unbreaking)==2`; second deposit of Sharpness III → 8
-  - `selection_respects_max_and_stock` — stock Sharpness 37: 4 increments succeed (IV), the 5th fails; Mending stock 3: increment I ok, II fails (max 1)
+  - `selection_respects_max_and_stock` — stock Sharpness 15: 4 increments succeed (IV), the 5th fails; stock 37: 5 succeed (V), the 6th fails (max 5); Mending stock 3: increment I ok, II fails (max 1)
   - `selection_respects_registry_compat` — Fortune selected, Silk Touch increment → false, `isSelectable(silk)==false`
   - `book_has_selection_and_repair_cost` — Sharpness V + Unbreaking III + Mending → `STORED_ENCHANTMENTS` has all three at those levels, `REPAIR_COST == 31`
   - `debit_and_clamp` — stock Sharpness 16, selection V, `debit` → 0; with stock 8 then `clampTo` → IV, returns true
