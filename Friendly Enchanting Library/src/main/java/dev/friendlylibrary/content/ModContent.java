@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -46,6 +48,9 @@ public final class ModContent {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         modBus.addListener(ModContent::addCreativeContents);
+        modBus.addListener((RegisterCapabilitiesEvent event) ->
+                event.registerBlockEntity(Capabilities.Item.BLOCK, LIBRARY_ENTITY.get(),
+                        (entity, side) -> new DepositHandler(entity)));
     }
 
     private static void addCreativeContents(BuildCreativeModeTabContentsEvent event) {

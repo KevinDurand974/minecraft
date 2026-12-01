@@ -29,6 +29,15 @@ public final class LibraryBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** Replaces the stock inside a transaction: no dirty flag, no version bump (see {@link DepositHandler}). */
+    void setStockQuietly(LibraryStock stock) { this.stock = stock; }
+
+    /** Marks a committed transaction: persists and re-syncs open menus exactly once. */
+    void stockCommitted() {
+        version++;
+        setChanged();
+    }
+
     public static boolean isDepositable(ItemStack stack) {
         ItemEnchantments stored = stack.get(DataComponents.STORED_ENCHANTMENTS);
         return stored != null && !stored.isEmpty();

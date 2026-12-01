@@ -32,7 +32,8 @@ public final class LibraryGameTests {
     private static final String[] NAMES = {"deposit_decomposes", "selection_respects_max_and_stock",
             "selection_respects_registry_compat", "book_has_selection_and_repair_cost", "debit_and_clamp",
             "over_max_deposit_credits_but_caps", "unknown_enchantment_preserved",
-            "place_and_save", "drop_keeps_stock", "shape_matches_model", "recipe_present"};
+            "place_and_save", "drop_keeps_stock", "shape_matches_model", "recipe_present",
+            "deposit_handler_transactional", "hopper_feeds_library"};
 
     public LibraryGameTests(IEventBus bus) {
         if (!Boolean.getBoolean("friendlylibrary.gameTests")) return;
@@ -47,6 +48,8 @@ public final class LibraryGameTests {
         FUNCTIONS.register("drop_keeps_stock", () -> LibraryGameTests::dropKeepsStock);
         FUNCTIONS.register("shape_matches_model", () -> LibraryGameTests::shapeMatchesModel);
         FUNCTIONS.register("recipe_present", () -> LibraryGameTests::recipePresent);
+        FUNCTIONS.register("deposit_handler_transactional", () -> LibraryGameTests::handlerTransactional);
+        FUNCTIONS.register("hopper_feeds_library", () -> LibraryGameTests::hopperFeeds);
         FUNCTIONS.register(bus);
         bus.addListener(LibraryGameTests::register);
     }
@@ -255,5 +258,48 @@ public final class LibraryGameTests {
         var result = recipe.assemble(net.minecraft.world.item.crafting.CraftingInput.of(3, 3, items));
         h.assertTrue(result.is(ModContent.LIBRARY_ITEM.get()), "Recipe result is the library: " + result);
         h.succeed();
+    }
+
+    private static void handlerTransactional(GameTestHelper h) {
+        var sharp = ench(h, Enchantments.SHARPNESS);
+        var be = place(h, LibraryStock.EMPTY);
+        var handler = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, h.absolutePos(POS), null);
+        h.assertTrue(handler != null, "Item capability present");
+        var book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.set(DataComponents.STORED_ENCHANTMENTS, one(sharp, 3));
+        var res = net.neoforged.neoforge.transfer.item.ItemResource.of(book);
+        int v = be.version();
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            h.assertTrue(handler.insert(res, 1, tx) == 1, "Insert accepted");
+        }
+        h.assertTrue(be.stock().points(LibraryStock.id(sharp)) == 0 && be.version() == v, "Aborted insert leaves stock and version");
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            h.assertTrue(handler.insert(res, 1, tx) == 1, "Insert accepted again");
+            tx.commit();
+        }
+        h.assertTrue(be.stock().points(LibraryStock.id(sharp)) == 4, "Committed insert credits 4");
+        h.assertTrue(be.version() == v + 1, "Version bumped once: " + (be.version() - v));
+        try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            h.assertTrue(handler.insert(net.neoforged.neoforge.transfer.item.ItemResource.of(Items.DIAMOND), 1, tx) == 0, "Diamond refused");
+            h.assertTrue(handler.insert(net.neoforged.neoforge.transfer.item.ItemResource.of(Items.BOOK), 1, tx) == 0, "Plain book refused");
+            tx.commit();
+        }
+        h.assertTrue(be.stock().points(LibraryStock.id(sharp)) == 4, "Refused items change nothing");
+        h.succeed();
+    }
+
+    private static void hopperFeeds(GameTestHelper h) {
+        var mending = ench(h, Enchantments.MENDING);
+        var be = place(h, LibraryStock.EMPTY);
+        var hopperPos = POS.above();
+        h.setBlock(hopperPos, net.minecraft.world.level.block.Blocks.HOPPER);
+        var hopper = h.getBlockEntity(hopperPos, net.minecraft.world.level.block.entity.HopperBlockEntity.class);
+        var book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.set(DataComponents.STORED_ENCHANTMENTS, one(mending, 1));
+        hopper.setItem(0, book);
+        h.succeedWhen(() -> {
+            h.assertTrue(be.stock().points(LibraryStock.id(mending)) == 1, "Mending credited");
+            h.assertTrue(hopper.isEmpty(), "Hopper emptied");
+        });
     }
 }
