@@ -35,7 +35,8 @@ public final class LibraryBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isSpectator()) return InteractionResult.FAIL;
         if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof LibraryBlockEntity library)
-            server.openMenu(new SimpleMenuProvider((id, inventory, p) -> new LibraryMenu(id, inventory, library), getName()),
+            server.openMenu(new SimpleMenuProvider((id, inventory, p) -> new LibraryMenu(id, inventory, library),
+                            net.minecraft.network.chat.Component.translatable("container.friendly_enchanting_library")),
                     buffer -> buffer.writeBlockPos(pos));
         return InteractionResult.SUCCESS;
     }

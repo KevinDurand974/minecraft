@@ -1,4 +1,14 @@
 {
   "block.friendly_enchanting_library.friendly_enchanting_library": "Bibliothèque d'enchantement conviviale",
-  "tooltip.friendly_enchanting_library.stock": "%s enchantements, %s points"
+  "tooltip.friendly_enchanting_library.stock": "%s enchantements, %s points",
+  "container.friendly_enchanting_library": "Bibliothèque d'enchantement",
+  "screen.friendly_enchanting_library.points": "%s pts",
+  "screen.friendly_enchanting_library.stock": "Réserve : %s points",
+  "screen.friendly_enchanting_library.max_level": "Niveau max atteignable : %s",
+  "screen.friendly_enchanting_library.max_reached": "Niveau maximum atteint",
+  "screen.friendly_enchanting_library.incompatible": "Incompatible avec le livre en cours",
+  "screen.friendly_enchanting_library.click_hint": "Clic gauche : +1 niveau · Clic droit : -1 niveau",
+  "screen.friendly_enchanting_library.empty": "Placez des livres enchantés dans l'emplacement de gauche pour remplir la bibliothèque.",
+  "screen.friendly_enchanting_library.deposit_hint": "Déposer des livres enchantés",
+  "screen.friendly_enchanting_library.output_hint": "Livre composé"
 }

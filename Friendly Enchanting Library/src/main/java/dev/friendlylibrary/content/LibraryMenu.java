@@ -27,6 +27,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class LibraryMenu extends AbstractContainerMenu {
     public static final int DEPOSIT_SLOT = 0, OUTPUT_SLOT = 1, INV_START = 2, INV_END = 38, HOTBAR_START = 29;
+    /** Slot positions, shared with the client screen layout. */
+    public static final int DEPOSIT_X = 12, DEPOSIT_Y = 26, OUTPUT_X = 12, OUTPUT_Y = 84, INV_X = 35, INV_Y = 126, HOTBAR_Y = 184;
 
     private final Player owner;
     /** Server only (null on the client). */
@@ -57,14 +59,14 @@ public final class LibraryMenu extends AbstractContainerMenu {
         this.owner = inventory.player;
         this.library = library;
         this.access = access;
-        addSlot(new DepositSlot(44, 20));
-        addSlot(new OutputSlot(188, 108));
+        addSlot(new DepositSlot(DEPOSIT_X, DEPOSIT_Y));
+        addSlot(new OutputSlot(OUTPUT_X, OUTPUT_Y));
         // Same layout as the Temporal fuel generator: main inventory then hotbar (native shift-click order).
         for (int row = 0; row < 3; row++)
             for (int column = 0; column < 9; column++)
-                addSlot(new Slot(inventory, column + row * 9 + 9, 44 + column * 18, 132 + row * 18));
+                addSlot(new Slot(inventory, column + row * 9 + 9, INV_X + column * 18, INV_Y + row * 18));
         for (int column = 0; column < 9; column++)
-            addSlot(new Slot(inventory, column, 44 + column * 18, 191));
+            addSlot(new Slot(inventory, column, INV_X + column * 18, HOTBAR_Y));
     }
 
     private boolean server() { return library != null; }
