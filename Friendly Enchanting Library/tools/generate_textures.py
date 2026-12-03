@@ -1,14 +1,15 @@
-"""Builds the Friendly Enchanting Library block textures from vanilla textures (stdlib only, deterministic).
+"""Builds the Friendly Enchanting Library block textures (stdlib only, deterministic).
 
   library_base_top/side/bottom   enchanting_table_* with the obsidian recoloured with the netherite_block palette
                                  (red cloth and diamond details are kept untouched)
-  library_shelf_side             bookshelf scaled down to 6x6 px, placed at the top-left of a 16x16 texture
-                                 (the model maps the face with uv [0,0,6,6])
-  library_shelf_top              oak_planks
+  library_shelf_side             32x32 original drawing: oak frame, two shelves of books, one "enchanted" spine
+                                 per shelf at most (the floating shelf model maps each face with uv [0,0,16,16])
+  library_shelf_top              32x32 original drawing: staggered oak planks with a dark frame
 
 Usage: python tools/generate_textures.py <minecraft client or merged jar>
   e.g. build/moddev/artifacts/minecraft-patched-26.1.2.126-merged.jar
 """
+import random
 import struct
 import sys
 import zipfile
@@ -131,28 +132,112 @@ def recolor_obsidian(pixels, palette_source, lo, hi):
     return out
 
 
-def downscale(pixels, size):
-    """Area-average resize to size x size (source is square, a multiple is not required)."""
-    n = len(pixels)
-    out = []
-    for y in range(size):
-        row = []
-        for x in range(size):
-            y0, y1 = y * n // size, max(y * n // size + 1, (y + 1) * n // size)
-            x0, x1 = x * n // size, max(x * n // size + 1, (x + 1) * n // size)
-            cell = [pixels[j][i] for j in range(y0, y1) for i in range(x0, x1)]
-            row.append(tuple(round(sum(p[c] for p in cell) / len(cell)) for c in range(4)))
-        out.append(row)
-    return out
+# ---------------------------------------------------------------- floating shelf (drawn, 32x32)
+
+SHELF = 32
+OAK = [(0xC2, 0x9D, 0x62), (0xB8, 0x94, 0x5F), (0xAF, 0x8C, 0x57), (0xA2, 0x82, 0x4E)]
+OAK_SEAM = (0x7E, 0x62, 0x37)
+OAK_DARK = (0x5E, 0x48, 0x27)
+BACK = (0x2A, 0x1C, 0x0F)
+BACK_DEEP = (0x1C, 0x12, 0x09)
+SPINES = [(0x8E, 0x2B, 0x2B), (0x2F, 0x4F, 0x8A), (0x3E, 0x6B, 0x3A), (0x6E, 0x4A, 0x2A),
+          (0x5B, 0x34, 0x7A), (0x2E, 0x6E, 0x6E), (0x9A, 0x6A, 0x22), (0x7A, 0x24, 0x4F)]
+ENCHANTED = [(0x9B, 0x4D, 0xD6), (0x3F, 0xB8, 0xC9)]
+GOLD = (0xE0, 0xB8, 0x4A)
 
 
-def place(small, canvas=16):
-    """Puts `small` at the top-left of a transparent canvas x canvas texture."""
-    out = [[(0, 0, 0, 0)] * canvas for _ in range(canvas)]
-    for y, row in enumerate(small):
-        for x, px in enumerate(row):
-            out[y][x] = px
-    return out
+def shade(c, f):
+    return tuple(max(0, min(255, int(v * f))) for v in c)
+
+
+def canvas():
+    return [[(0, 0, 0, 0)] * SHELF for _ in range(SHELF)]
+
+
+def put(img, x, y, c):
+    img[y][x] = tuple(c[:3]) + (255,)
+
+
+def plank_rows(img, rng, y0, y1, seam_bottom=True, calm=False):
+    """Oak plank strip: grain noise, lighter top row, dark seam on the bottom row, a few long grain streaks."""
+    for y in range(y0, y1 + 1):
+        for x in range(SHELF):
+            if calm:  # grain runs along x: mostly one colour per row
+                c = OAK[(y * 7 + y0) % 3] if rng.random() < 0.88 else OAK[3]
+            else:
+                c = rng.choice(OAK[:3]) if rng.random() < 0.7 else OAK[3]
+            if y == y0:
+                c = shade(c, 1.08)
+            if seam_bottom and y == y1:
+                c = OAK_SEAM
+            put(img, x, y, c)
+    for _ in range(3):
+        y = rng.randint(y0 + 1, max(y0 + 1, y1 - 1))
+        x = rng.randint(0, SHELF - 8)
+        for dx in range(rng.randint(4, 9)):
+            put(img, x + dx, y, OAK[3])
+
+
+def book_row(img, rng, y0, y1):
+    """One shelf of books of varied width and height over a dark back; lit left edge, shaded right edge."""
+    for y in range(y0, y1 + 1):
+        for x in range(1, SHELF - 1):
+            put(img, x, y, BACK if y > y0 else BACK_DEEP)
+    x, enchanted_left = 1, 1
+    while x < SHELF - 1:
+        w = min(rng.choice([2, 3, 3, 3, 4]), SHELF - 1 - x)
+        if w < 2:
+            break
+        if rng.random() < 0.12:  # gap between books
+            x += 1
+            continue
+        top = y0 + rng.choice([0, 1, 1, 2, 3])
+        glow = bool(enchanted_left) and rng.random() < 0.18
+        if glow:
+            base = rng.choice(ENCHANTED)
+            enchanted_left -= 1
+        else:
+            base = rng.choice(SPINES)
+        band = rng.choice([None, top + 2, y1 - 3])  # gold title band
+        for bx in range(x, x + w):
+            for by in range(top, y1 + 1):
+                c = shade(base, 1.25) if bx == x else shade(base, 0.62) if bx == x + w - 1 else base
+                if by == top:
+                    c = shade(c, 1.12)
+                if band is not None and ((by in (band, band + 1) and x < bx < x + w - 1) or (by == band and w == 2)):
+                    c = GOLD if by == band else shade(GOLD, 0.7)
+                if glow and (bx + by) % 4 == 0 and by != top:
+                    c = shade(c, 1.45)
+                put(img, bx, by, c)
+        x += w
+
+
+def shelf_side(rng):
+    img = canvas()
+    plank_rows(img, rng, 0, 2)
+    book_row(img, rng, 3, 14)
+    plank_rows(img, rng, 15, 17)
+    book_row(img, rng, 18, 28)
+    plank_rows(img, rng, 29, 31, seam_bottom=False)
+    for x in range(SHELF):
+        put(img, x, 31, shade(img[31][x], 0.8))
+    for y in range(SHELF):
+        put(img, 0, y, OAK_DARK)
+        put(img, SHELF - 1, y, OAK_DARK)
+    return img
+
+
+def shelf_top(rng):
+    img = canvas()
+    for i, y0 in enumerate(range(0, SHELF, 8)):
+        plank_rows(img, rng, y0, y0 + 7, calm=True)
+        jx = (11 + i * 13) % SHELF  # staggered butt joints
+        for y in range(y0, y0 + 7):
+            put(img, jx, y, OAK_SEAM)
+    for k in range(SHELF):
+        for x, y in ((k, 0), (k, SHELF - 1), (0, k), (SHELF - 1, k)):
+            put(img, x, y, OAK_DARK)
+    return img
 
 
 def main(minecraft_jar):
@@ -166,8 +251,9 @@ def main(minecraft_jar):
         netherite = vanilla("netherite_block")
         for name, pixels in faces.items():
             write_png(OUT / f"library_base_{name}.png", recolor_obsidian(pixels, netherite, lo, hi))
-        write_png(OUT / "library_shelf_side.png", place(downscale(vanilla("bookshelf"), 6)))
-        write_png(OUT / "library_shelf_top.png", vanilla("oak_planks"))
+    rng = random.Random(1974)  # side first, then top: both share this sequence
+    write_png(OUT / "library_shelf_side.png", shelf_side(rng))
+    write_png(OUT / "library_shelf_top.png", shelf_top(rng))
     print("textures written to", OUT)
 
 
