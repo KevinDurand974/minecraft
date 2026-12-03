@@ -1,0 +1,21 @@
+{
+  "textures": {
+    "particle": "friendly_enchanting_library:block/library_shelf_side",
+    "shelf_side": "friendly_enchanting_library:block/library_shelf_side",
+    "shelf_top": "friendly_enchanting_library:block/library_shelf_top"
+  },
+  "elements": [
+    {
+      "from": [5, 5, 5],
+      "to": [11, 11, 11],
+      "faces": {
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#shelf_top" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#shelf_top" },
+        "north": { "uv": [0, 0, 16, 16], "texture": "#shelf_side" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#shelf_side" },
+        "west":  { "uv": [0, 0, 16, 16], "texture": "#shelf_side" },
+        "east":  { "uv": [0, 0, 16, 16], "texture": "#shelf_side" }
+      }
+    }
+  ]
+}

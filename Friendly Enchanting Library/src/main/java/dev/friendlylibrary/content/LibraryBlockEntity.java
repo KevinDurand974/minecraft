@@ -4,8 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -26,6 +29,29 @@ public final class LibraryBlockEntity extends BlockEntity {
     DepositHandler depositHandler() {
         if (depositHandler == null) depositHandler = new DepositHandler(this);
         return depositHandler;
+    }
+
+    /** Client-only animation of the floating mini bookshelf, same rules as the enchanting table book. */
+    public int time;
+    public float rot, oRot, tRot;
+
+    /** Turns towards the nearest player within 3 blocks, otherwise spins slowly (vanilla book behaviour). */
+    public static void shelfAnimationTick(Level level, BlockPos pos, BlockState state, LibraryBlockEntity entity) {
+        entity.oRot = entity.rot;
+        Player player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3.0, false);
+        if (player != null) entity.tRot = (float) Mth.atan2(player.getZ() - (pos.getZ() + 0.5), player.getX() - (pos.getX() + 0.5));
+        else entity.tRot += 0.02F;
+        entity.rot = wrapRadians(entity.rot);
+        entity.tRot = wrapRadians(entity.tRot);
+        entity.rot += wrapRadians(entity.tRot - entity.rot) * 0.4F;
+        entity.time++;
+    }
+
+    /** Brings an angle into [-PI, PI). */
+    public static float wrapRadians(float angle) {
+        while (angle >= Mth.PI) angle -= Mth.TWO_PI;
+        while (angle < -Mth.PI) angle += Mth.TWO_PI;
+        return angle;
     }
 
     public LibraryStock stock() { return stock; }

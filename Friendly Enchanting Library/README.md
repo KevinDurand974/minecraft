@@ -6,7 +6,8 @@ A library block that stores enchanted books as points, then lets you compose a c
 ## Recipe and look
 
 **8 bookshelves around 1 netherite ingot.** The block looks like a netherite-coloured enchanting table
-with a fixed mini bookshelf on top.
+with a mini bookshelf floating above it: like the enchanting table book, it bobs and turns towards
+the nearest player within 3 blocks, and spins slowly when nobody is around.
 
 ## Depositing books
 

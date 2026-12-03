@@ -4,9 +4,7 @@
     "particle": "friendly_enchanting_library:block/library_base_side",
     "base_bottom": "friendly_enchanting_library:block/library_base_bottom",
     "base_top": "friendly_enchanting_library:block/library_base_top",
-    "base_side": "friendly_enchanting_library:block/library_base_side",
-    "shelf_side": "friendly_enchanting_library:block/library_shelf_side",
-    "shelf_top": "friendly_enchanting_library:block/library_shelf_top"
+    "base_side": "friendly_enchanting_library:block/library_base_side"
   },
   "elements": [
     {
@@ -19,18 +17,6 @@
         "south": { "uv": [0, 4, 16, 16], "texture": "#base_side", "cullface": "south" },
         "west":  { "uv": [0, 4, 16, 16], "texture": "#base_side", "cullface": "west" },
         "east":  { "uv": [0, 4, 16, 16], "texture": "#base_side", "cullface": "east" }
-      }
-    },
-    {
-      "from": [5, 12, 5],
-      "to": [11, 18, 11],
-      "faces": {
-        "down":  { "uv": [5, 5, 11, 11], "texture": "#shelf_top" },
-        "up":    { "uv": [5, 5, 11, 11], "texture": "#shelf_top" },
-        "north": { "uv": [0, 0, 6, 6], "texture": "#shelf_side" },
-        "south": { "uv": [0, 0, 6, 6], "texture": "#shelf_side" },
-        "west":  { "uv": [0, 0, 6, 6], "texture": "#shelf_side" },
-        "east":  { "uv": [0, 0, 6, 6], "texture": "#shelf_side" }
       }
     }
   ]

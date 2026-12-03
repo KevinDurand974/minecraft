@@ -267,9 +267,8 @@ public final class LibraryGameTests {
 
     private static void shapeMatchesModel(GameTestHelper h) {
         var shape = ModContent.LIBRARY_BLOCK.get().defaultBlockState().getShape(h.getLevel(), h.absolutePos(POS));
-        h.assertTrue(shape.bounds().maxY > 1.1, "Mini bookshelf rises above the base");
-        h.assertTrue(containsPoint(shape, 0.5, 0.7, 0.5), "Contains the mini bookshelf");
-        h.assertTrue(!containsPoint(shape, 0.1, 0.9, 0.1), "No block above the base corner");
+        h.assertTrue(Math.abs(shape.bounds().maxY - 0.75) < 1e-6, "Floating bookshelf is not part of the shape");
+        h.assertTrue(!containsPoint(shape, 0.5, 0.9, 0.5), "Nothing solid above the base");
         h.assertTrue(containsPoint(shape, 0.1, 0.5, 0.1), "Base covers the corner");
         var state = ModContent.LIBRARY_BLOCK.get().defaultBlockState();
         h.assertTrue(state.is(net.minecraft.tags.BlockTags.DRAGON_IMMUNE), "Dragon immune");
