@@ -25,6 +25,7 @@ Each enchantment level N adds **2^(N-1) points**:
 ## Composing a book
 
 - **Left click** on an enchantment adds it to the output book or raises its level; **right click** lowers it.
+- The **search box** above the list filters by name (case and accents ignored) or by id; right click it to clear.
 - Max level and compatibility are read from the game's own data, so it works with any mod or datapack enchantment.
 - It is **free**: no XP and no blank book needed. The points are debited when you take the book.
 

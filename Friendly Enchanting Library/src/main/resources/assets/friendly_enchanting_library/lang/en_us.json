@@ -8,7 +8,9 @@
   "screen.friendly_enchanting_library.max_reached": "Maximum level reached",
   "screen.friendly_enchanting_library.incompatible": "Incompatible with the book being composed",
   "screen.friendly_enchanting_library.click_hint": "Left click: +1 level · Right click: -1 level",
-  "screen.friendly_enchanting_library.empty": "Put enchanted books in the slot on the left to fill the library.",
+  "screen.friendly_enchanting_library.empty": "Put enchanted books in the slot on the right to fill the library.",
   "screen.friendly_enchanting_library.deposit_hint": "Deposit enchanted books",
-  "screen.friendly_enchanting_library.output_hint": "Composed book"
+  "screen.friendly_enchanting_library.output_hint": "Composed book",
+  "screen.friendly_enchanting_library.search": "Search...",
+  "screen.friendly_enchanting_library.no_match": "No enchantment matches this search."
 }

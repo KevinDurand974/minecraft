@@ -8,7 +8,9 @@
   "screen.friendly_enchanting_library.max_reached": "Niveau maximum atteint",
   "screen.friendly_enchanting_library.incompatible": "Incompatible avec le livre en cours",
   "screen.friendly_enchanting_library.click_hint": "Clic gauche : +1 niveau · Clic droit : -1 niveau",
-  "screen.friendly_enchanting_library.empty": "Placez des livres enchantés dans l'emplacement de gauche pour remplir la bibliothèque.",
+  "screen.friendly_enchanting_library.empty": "Placez des livres enchantés dans l'emplacement de droite pour remplir la bibliothèque.",
   "screen.friendly_enchanting_library.deposit_hint": "Déposer des livres enchantés",
-  "screen.friendly_enchanting_library.output_hint": "Livre composé"
+  "screen.friendly_enchanting_library.output_hint": "Livre composé",
+  "screen.friendly_enchanting_library.search": "Rechercher...",
+  "screen.friendly_enchanting_library.no_match": "Aucun enchantement ne correspond à cette recherche."
 }

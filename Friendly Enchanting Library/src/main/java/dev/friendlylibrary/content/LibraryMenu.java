@@ -28,7 +28,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class LibraryMenu extends AbstractContainerMenu {
     public static final int DEPOSIT_SLOT = 0, OUTPUT_SLOT = 1, INV_START = 2, INV_END = 38, HOTBAR_START = 29;
     /** Slot positions, shared with the client screen layout. */
-    public static final int DEPOSIT_X = 12, DEPOSIT_Y = 26, OUTPUT_X = 12, OUTPUT_Y = 84, INV_X = 35, INV_Y = 126, HOTBAR_Y = 184;
+    public static final int DEPOSIT_X = 208, DEPOSIT_Y = 26, OUTPUT_X = 208, OUTPUT_Y = 84, INV_X = 35, INV_Y = 126, HOTBAR_Y = 184;
 
     private final Player owner;
     /** Server only (null on the client). */

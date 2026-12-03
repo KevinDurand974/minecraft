@@ -6,6 +6,7 @@ import dev.friendlylibrary.content.Selection;
 import dev.friendlylibrary.network.LibraryPackets;
 import dev.friendlylibrary.rules.EnchantPoints;
 import java.text.Collator;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -14,7 +15,9 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
@@ -31,15 +34,16 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * Library screen: deposit slot and output slot on the left, the scrollable enchantment list on the right, player
- * inventory below. Every rule shown here (greyed lines, max level) is evaluated with the shared {@link Selection} rules,
+ * Library screen: a search box above the scrollable enchantment list on the left, deposit slot and output slot on the
+ * right, player inventory below. Every rule shown here (greyed lines, max level) is evaluated with the shared {@link Selection} rules,
  * rebuilt from the last server sync, so the client never disagrees with the server.
  */
 final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     private static final int WIDTH = 232, HEIGHT = 208;
-    private static final int LIST_X = 34, LIST_Y = 18, LIST_W = 184, ROW_H = 12, ROWS = 7;
+    private static final int SEARCH_Y = 18, SEARCH_H = 12;
+    private static final int LIST_X = 8, LIST_Y = SEARCH_Y + SEARCH_H + 2, LIST_W = 184, ROW_H = 12, ROWS = 6;
     private static final int LIST_H = ROWS * ROW_H + 2;
-    private static final int BAR_X = 221, BAR_W = 6;
+    private static final int BAR_X = 195, BAR_W = 6;
     private static final int LEVEL_W = 24;
 
     private static final int PANEL = 0xFFC6C6C6, LIGHT = 0xFFFFFFFF, SHADE = 0xFF555555, EDGE = 0xFF000000;
@@ -55,6 +59,11 @@ final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
     private LibraryStock builtStock;
     private Map<Identifier, Integer> builtSelection;
     private String builtLanguage;
+    private String builtQuery;
+    /** All enchantments in stock; {@link #lines} is the subset matching the search. */
+    private int stockedCount;
+    private EditBox search;
+    private String query = "";
     private int scroll;
     private int handledButton = -1;
 
@@ -78,10 +87,11 @@ final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         LibraryStock stock = menu.clientStock();
         Map<Identifier, Integer> synced = menu.clientSelection();
         String language = minecraft.options.languageCode;
-        if (stock == builtStock && synced == builtSelection && language.equals(builtLanguage)) return;
+        if (stock == builtStock && synced == builtSelection && language.equals(builtLanguage) && query.equals(builtQuery)) return;
         builtStock = stock;
         builtSelection = synced;
         builtLanguage = language;
+        builtQuery = query;
         if (minecraft.level == null) { lines = List.of(); return; }
         var registry = minecraft.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
@@ -101,6 +111,10 @@ final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
                         holder.is(EnchantmentTags.CURSE), holder.value().description()));
             });
         });
+        stockedCount = next.size();
+        String needle = normalize(query.strip());
+        if (!needle.isEmpty())
+            next.removeIf(line -> !normalize(line.name().getString()).contains(needle) && !line.id().getPath().contains(needle));
         next.sort(Comparator.comparing(Line::curse)
                 .thenComparing((Line line) -> line.name().getString(), collator)
                 .thenComparing(line -> line.id().toString()));
@@ -108,10 +122,24 @@ final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         scroll = Math.clamp(scroll, 0, maxScroll());
     }
 
+    /** Lower case without accents, so "eclat" finds "Éclat". */
+    private static String normalize(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+    }
+
     private int maxScroll() { return Math.max(0, lines.size() - ROWS); }
 
     @Override protected void init() {
         super.init();
+        search = new EditBox(font, leftPos + LIST_X + 4, topPos + SEARCH_Y + 2, BAR_X + BAR_W - LIST_X - 8, 9,
+                Component.translatable("screen.friendly_enchanting_library.search"));
+        search.setBordered(false);
+        search.setMaxLength(50);
+        search.setTextColor(TEXT);
+        search.setHint(Component.translatable("screen.friendly_enchanting_library.search").withColor(NONE));
+        search.setValue(query);
+        search.setResponder(value -> { query = value; scroll = 0; rebuild(); });
+        addRenderableWidget(search);
         builtStock = null;
         rebuild();
     }
@@ -135,7 +163,28 @@ final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         return index < lines.size() ? index : -1;
     }
 
+    private boolean overSearch(double x, double y) {
+        return x >= leftPos + LIST_X && x < leftPos + BAR_X + BAR_W && y >= topPos + SEARCH_Y && y < topPos + SEARCH_Y + SEARCH_H;
+    }
+
+    /** While typing, letters must not trigger inventory / hotbar keys (E closes the screen); Escape still closes. */
+    @Override public boolean keyPressed(KeyEvent event) {
+        if (search.isFocused() && !event.isEscape()) {
+            search.keyPressed(event);
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (overSearch(event.x(), event.y())) {
+            setFocused(search);
+            search.setFocused(true);
+            if (event.button() == 1) search.setValue(""); // Right click clears, like the creative search.
+            search.mouseClicked(event, doubleClick); // Places the cursor.
+            return true;
+        }
+        search.setFocused(false);
         int index = lineAt(event.x(), event.y());
         if (index >= 0 && (event.button() == 0 || event.button() == 1)) {
             Line line = lines.get(index);
@@ -222,21 +271,27 @@ final class LibraryScreen extends AbstractContainerScreen<LibraryMenu> {
         g.fill(ax, top, ax + 2, bottom, SHADE);
         for (int i = 0; i < 4; i++) g.fill(ax - 3 + i, bottom - 3 + i, ax + 5 - i, bottom - 2 + i, SHADE);
 
+        // Search box, the full width of list + scrollbar.
+        int sx = x + LIST_X, sy = y + SEARCH_Y, sRight = x + BAR_X + BAR_W;
+        g.fill(sx, sy, sRight, sy + SEARCH_H, search.isFocused() ? 0xFF8C7FA6 : LIST_EDGE);
+        g.fill(sx + 1, sy + 1, sRight - 1, sy + SEARCH_H - 1, LIST_BG);
+
         // List box.
         int lx = x + LIST_X, ly = y + LIST_Y;
         g.fill(lx, ly, lx + LIST_W, ly + LIST_H, LIST_EDGE);
         g.fill(lx + 1, ly + 1, lx + LIST_W - 1, ly + LIST_H - 1, LIST_BG);
-        int bx = x + BAR_X;
-        g.fill(bx, ly, bx + BAR_W, ly + LIST_H, LIST_EDGE);
-        g.fill(bx + 1, ly + 1, bx + BAR_W - 1, ly + LIST_H - 1, LIST_BG);
-        if (maxScroll() > 0) {
+        if (maxScroll() > 0) { // Only when the list overflows: an empty track reads as a stray bar.
+            int bx = x + BAR_X;
+            g.fill(bx, ly, bx + BAR_W, ly + LIST_H, LIST_EDGE);
+            g.fill(bx + 1, ly + 1, bx + BAR_W - 1, ly + LIST_H - 1, LIST_BG);
             int track = LIST_H - 2, thumb = Math.max(8, track * ROWS / lines.size());
             int ty = ly + 1 + (track - thumb) * scroll / maxScroll();
             g.fill(bx + 1, ty, bx + BAR_W - 1, ty + thumb, 0xFF8C7FA6);
         }
 
         if (lines.isEmpty()) {
-            Component empty = Component.translatable("screen.friendly_enchanting_library.empty");
+            Component empty = Component.translatable(stockedCount > 0 ? "screen.friendly_enchanting_library.no_match"
+                    : "screen.friendly_enchanting_library.empty");
             int wrap = LIST_W - 16;
             g.textWithWordWrap(font, empty, lx + 8, ly + LIST_H / 2 - font.lineHeight, wrap, NONE, false);
             return;
