@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "axis=x,facing=down": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 180
+    },
+    "axis=x,facing=up": {
+      "model": "crack_stick:block/crack_stick",
+      "y": 90
+    },
+    "axis=z,facing=up": {
+      "model": "crack_stick:block/crack_stick"
+    },
+    "axis=x,facing=north": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90
+    },
+    "axis=z,facing=north": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90
+    },
+    "axis=x,facing=south": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=west": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=east": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east": {
+      "model": "crack_stick:block/crack_stick",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

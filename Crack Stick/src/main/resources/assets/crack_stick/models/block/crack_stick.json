@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "stick": "crack_stick:block/crack_stick",
+    "particle": "crack_stick:block/crack_stick"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        2
+      ],
+      "to": [
+        9,
+        2,
+        14
+      ],
+      "light_emission": 15,
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            7,
+            2,
+            9,
+            14
+          ],
+          "texture": "#stick"
+        },
+        "down": {
+          "uv": [
+            7,
+            2,
+            9,
+            14
+          ],
+          "texture": "#stick"
+        },
+        "east": {
+          "uv": [
+            7,
+            2,
+            9,
+            14
+          ],
+          "texture": "#stick",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            7,
+            2,
+            9,
+            14
+          ],
+          "texture": "#stick",
+          "rotation": 90
+        },
+        "north": {
+          "uv": [
+            7,
+            0,
+            9,
+            2
+          ],
+          "texture": "#stick"
+        },
+        "south": {
+          "uv": [
+            7,
+            0,
+            9,
+            2
+          ],
+          "texture": "#stick"
+        }
+      }
+    }
+  ]
+}

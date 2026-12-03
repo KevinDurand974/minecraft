@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "crack_stick:crack_stick"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "crack_stick:blocks/crack_stick"
+}

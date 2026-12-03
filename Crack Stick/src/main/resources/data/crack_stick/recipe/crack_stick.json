@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "crack_stick:crack_stick",
+    "count": 4
+  }
+}
